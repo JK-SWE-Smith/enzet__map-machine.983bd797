@@ -1,0 +1,30 @@
+# Generated files
+
+dist/
+out/
+doc/grid.svg
+
+# Cache
+
+*.pyc
+cache/
+.coverage
+
+# Temporary files
+
+*.swp
+*.egg-info
+
+# Work files
+
+diffs
+work
+precommit.py
+
+.idea
+build
+temp
+.venv*
+.vscode
+
+taginfo
