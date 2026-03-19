@@ -118,7 +118,6 @@ class MapCSSWriter:
         if clean_shapes:
             elements["icon-image"] = (
                 f'"{self.icon_directory_name}/'
-                + "___".join(clean_shapes)
                 + '.svg"'
             )
 
@@ -142,7 +141,7 @@ class MapCSSWriter:
         if not elements:
             return ""
 
-        selector: str = target + matcher.get_mapcss_selector(prefix) + " {\n"
+        selector: str = target + " {\n"
         for key, value in elements.items():
             selector += f"    {key}: {value};\n"
         selector += "}\n"
