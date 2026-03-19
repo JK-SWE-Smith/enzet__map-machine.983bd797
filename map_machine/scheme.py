@@ -762,8 +762,6 @@ class Scheme:
         """Get road matcher if tags are matched."""
         for matcher in self.road_matchers:
             matching, _ = matcher.is_matched(tags)
-            if not matching:
-                continue
             return matcher
         return None
 
