@@ -447,7 +447,7 @@ class Scheme:
         self.directions: bool = options.get("directions", False)
 
         self.building_mode: BuildingMode = BuildingMode(
-            _yaml_str(options.get("buildings", "flat"))
+            _yaml_str(options.get("buildings", "simple"))
         )
         self.road_mode: RoadMode = RoadMode(
             _yaml_str(options.get("roads", "simple"))
@@ -489,7 +489,6 @@ class Scheme:
         self.prefix_to_skip: list[str] = content.get("prefix_to_skip", [])
         self.tags_to_skip: dict[str, str] = content.get("tags_to_skip", {})
 
-        # Storage for created icon sets.
         self.cache: dict[str, tuple[IconSet, int]] = {}
 
     @classmethod
