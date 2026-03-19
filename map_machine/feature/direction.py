@@ -121,8 +121,6 @@ class Sector:
             None otherwise.
         """
         if self.main_direction is not None:
-            if np.allclose(self.main_direction[0], 0.0):
-                return None
             return self.main_direction[0] > 0.0
 
         return None
