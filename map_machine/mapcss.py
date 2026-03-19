@@ -115,15 +115,6 @@ class MapCSSWriter:
                 return ""
 
         clean_shapes = matcher.get_clean_shapes()
-        if clean_shapes:
-            elements["icon-image"] = (
-                f'"{self.icon_directory_name}/'
-                + "___".join(clean_shapes)
-                + '.svg"'
-            )
-
-            if opacity is not None:
-                elements["icon-opacity"] = f"{opacity:.2f}"
 
         style: dict[str, str] = matcher.get_style()
         if style:
