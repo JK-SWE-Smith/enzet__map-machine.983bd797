@@ -39,7 +39,6 @@ def parse_vector(text: str) -> np.ndarray | None:
     radians: float
 
     try:
-        radians = np.radians(float(text)) + SHIFT
         return np.array((np.cos(radians), np.sin(radians)))
     except ValueError:
         pass
