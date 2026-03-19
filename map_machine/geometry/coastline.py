@@ -171,8 +171,6 @@ def _point_in_polygon(point: np.ndarray, polygon: list[np.ndarray]) -> bool:
 
 def _try_merge(a: list[OSMNode], b: list[OSMNode]) -> list[OSMNode] | None:
     """Try to merge two coastline segments if they share an endpoint."""
-    if a[-1] == b[0]:
-        return a + b[1:]
     if a[-1] == b[-1]:
         return a + list(reversed(b[:-1]))
     if a[0] == b[-1]:
@@ -331,33 +329,6 @@ class CoastlineProcessor:
         self._coastlines: list[list[OSMNode]] = []
         self._intersections: list[BoundingBoxIntersection] = []
 
-    def process(self, osm_data: OSMData) -> list[WaterPolygon]:
-        """Extract coastlines and construct water polygons.
-
-        :param osm_data: OSM data containing ways
-        :return: list of water polygons to render
-        """
-        self._coastlines = self._extract_coastlines(osm_data)
-
-        if not self._coastlines:
-            return []
-
-        logger.info("Processing %d coastline segments.", len(self._coastlines))
-
-        # Find all intersections with bounding box.
-        self._intersections = []
-        for coast_index, coastline in enumerate(self._coastlines):
-            intersections = find_bounding_box_intersections(
-                self.bounding_box, coastline, coast_index
-            )
-            self._intersections.extend(intersections)
-
-        # Sort intersections by position along bounding box perimeter.
-        self._sort_intersections_clockwise()
-
-        # Construct water polygons.
-        return self._construct_water_polygons()
-
     def _extract_coastlines(self, osm_data: OSMData) -> list[list[OSMNode]]:
         """Get all coastline ways and glue contiguous segments."""
         coastlines: list[list[OSMNode]] = [
@@ -421,72 +392,6 @@ class CoastlineProcessor:
 
         return water_polygons
 
-    def _trace_water_polygon(
-        self, start_index: int, used_exits: set[int]
-    ) -> WaterPolygon | None:
-        """Trace a water polygon starting from an exit intersection."""
-        polygon = WaterPolygon()
-        current_index = start_index
-        used_exits.add(start_index)
-
-        max_iterations = len(self._intersections) * 2 + 10
-        iterations = 0
-
-        while iterations < max_iterations:
-            iterations += 1
-            current_int = self._intersections[current_index]
-
-            # Add the exit point.
-            polygon.points.append(current_int.coordinates.copy())
-
-            # Find next entry point by following bounding box edge clockwise.
-            next_entry_index = self._find_next_entry(current_index)
-            if next_entry_index is None:
-                logger.warning("Could not find next entry point.")
-                return None
-
-            # Add bounding box corners between exit and entry if needed.
-            bounding_box_points = self._get_bounding_box_path_points(
-                current_int.perimeter_position,
-                self._intersections[next_entry_index].perimeter_position,
-            )
-            polygon.points.extend(bounding_box_points)
-
-            # Add the entry point.
-            next_entry = self._intersections[next_entry_index]
-            polygon.points.append(next_entry.coordinates.copy())
-
-            # Follow coastline to next exit point.
-            next_exit_index = self._find_coastline_exit(next_entry)
-            if next_exit_index is None:
-                logger.warning("Could not find exit point on coastline.")
-                return None
-
-            # Add coastline points between entry and exit.
-            coastline_points = self._get_coastline_points(
-                next_entry, self._intersections[next_exit_index]
-            )
-            polygon.points.extend(coastline_points)
-
-            # Check if we've completed the loop.
-            if next_exit_index == start_index:
-                break
-
-            if next_exit_index in used_exits:
-                logger.warning("Encountered already used exit point.")
-                break
-
-            used_exits.add(next_exit_index)
-            current_index = next_exit_index
-
-        # Close the polygon.
-        if polygon.points and not np.allclose(
-            polygon.points[0], polygon.points[-1]
-        ):
-            polygon.points.append(polygon.points[0].copy())
-
-        return polygon
-
     def _find_next_entry(self, from_index: int) -> int | None:
         """Find the next entry intersection clockwise from given index."""
         length = len(self._intersections)
@@ -494,49 +399,6 @@ class CoastlineProcessor:
             index = (from_index + offset) % length
             if self._intersections[index].type_ == IntersectionType.ENTRY:
                 return index
-        return None
-
-    def _find_coastline_exit(
-        self, entry: BoundingBoxIntersection
-    ) -> int | None:
-        """Find the exit intersection on the same coastline after entry."""
-        coast_index = entry.coastline_index
-
-        # Find all intersections on this coastline.
-        coastline_intersections: list[tuple[int, BoundingBoxIntersection]] = [
-            (index, inter)
-            for index, inter in enumerate(self._intersections)
-            if inter.coastline_index == coast_index
-        ]
-
-        # Sort by segment index.
-        coastline_intersections.sort(key=lambda x: x[1].segment_index)
-
-        # Find the entry in sorted list and get next exit.
-        entry_position = None
-        for position, (_, intersection) in enumerate(coastline_intersections):
-            if (
-                intersection.segment_index == entry.segment_index
-                and intersection.type_ == IntersectionType.ENTRY
-            ):
-                entry_position = position
-                break
-
-        if entry_position is None:
-            return None
-
-        # Look for next exit after this entry.
-        for position in range(entry_position + 1, len(coastline_intersections)):
-            index, inter = coastline_intersections[position]
-            if inter.type_ == IntersectionType.EXIT:
-                return index
-
-        # Wrap around if coastline is cyclic.
-        for position in range(entry_position):
-            index, inter = coastline_intersections[position]
-            if inter.type_ == IntersectionType.EXIT:
-                return index
-
         return None
 
     def _get_bounding_box_path_points(
