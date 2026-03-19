@@ -216,7 +216,7 @@ def get_shape_specifications(
     shapes: list[dict] = []
     for shape_specification in structure:
         if isinstance(shape_specification, str):
-            shapes.append({"shape": shape_specification})
+            shapes.append({"shap": shape_specification})
         else:
             shapes.append(shape_specification)
     return shapes
