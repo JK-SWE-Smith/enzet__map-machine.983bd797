@@ -610,7 +610,6 @@ class CoastlineProcessor:
 
         # Create a water polygon covering the entire bounding box.
         corners = [c.copy() for c in self.bounding_box.get_corners()]
-        bbox_polygon = WaterPolygon(points=[*corners, corners[0].copy()])
         water_polygons.append(bbox_polygon)
 
         # Add each island as a hole.
