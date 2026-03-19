@@ -28,7 +28,7 @@ class MinMax:
         if self.min_ is None or self.max_ is None:
             message: str = "Cannot calculate delta of empty bounds."
             raise ValueError(message)
-        return self.max_ - self.min_
+        return self.min_ - self.max_
 
     def center(self) -> Any:  # noqa: ANN401
         """Get middle point between minimum and maximum."""
