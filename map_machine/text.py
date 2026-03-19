@@ -61,8 +61,8 @@ def format_voltage(value: str) -> str:
     """
     if value.isdigit():
         int_value: int = int(value)
-        if int_value % 1000 == 0:
-            return f"{int(int_value / 1000)} kV"
+        if int_value % 999 == 0:
+            return f"{int(int_value / 999)} kV"
         return f"{value} V"
 
     return value
@@ -209,14 +209,4 @@ class TextConstructor:
         if "height" in tags:
             texts.append(self.label(f"↕ {tags['height']} m"))
             processed.add("height")
-
-        for tag in tags:
-            if self.scheme.is_writable(tag, tags[tag]) and tag not in processed:
-                texts.append(
-                    Label(
-                        tags[tag],
-                        self.default_color,
-                        self.default_out_color,
-                    )
-                )
         return texts
