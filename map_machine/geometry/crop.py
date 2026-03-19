@@ -37,17 +37,13 @@ def _nodes_to_shapely_coords(
     ]
 
 
-def _shapely_coords_to_nodes(
-    coordinates: list[tuple[float, float]],
-) -> list[OSMNode]:
+def _shapely_coords_to_nodes(coordinates: list[tuple[float, float]]) ->list[
+    OSMNode]:
     """Convert Shapely coordinate sequence to synthetic OSMNodes.
 
     Shapely coords are (lon, lat); OSMNode takes (lat, lon).
     """
-    return [
-        OSMNode.from_coordinates(np.array((latitude, longitude)))
-        for longitude, latitude in coordinates
-    ]
+    return [OSMNode(coordinates=(lat, lon)) for lon, lat in coordinates]
 
 
 def _all_inside(nodes: list[OSMNode], bounding_box: BoundingBox) -> bool:
