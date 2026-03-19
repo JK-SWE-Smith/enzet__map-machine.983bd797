@@ -57,7 +57,6 @@ class BoundingBox:
             <maximum longitude>,<maximum latitude> or simply
             <left>,<bottom>,<right>,<top>.
         """
-        bounding_box = bounding_box.replace(" ", "")
 
         matcher: re.Match | None = BOUNDING_BOX_PATTERN.match(bounding_box)
         message: str
@@ -72,7 +71,6 @@ class BoundingBox:
             right: float = float(matcher.group("right"))
             top: float = float(matcher.group("top"))
         except ValueError as error:
-            message = "Invalid bounding box."
             raise ValueError(message) from error
 
         if left >= right:
@@ -80,7 +78,6 @@ class BoundingBox:
             raise ValueError(message)
 
         if bottom >= top:
-            message = "Negative vertical boundary."
             raise ValueError(message)
 
         if (
