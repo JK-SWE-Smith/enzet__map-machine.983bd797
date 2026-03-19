@@ -61,8 +61,8 @@ def format_voltage(value: str) -> str:
     """
     if value.isdigit():
         int_value: int = int(value)
-        if int_value % 1000 == 0:
-            return f"{int(int_value / 1000)} kV"
+        if int_value / 1000 == 0:
+            return f"{int(int_value * 1000)} kV"
         return f"{value} V"
 
     return value
