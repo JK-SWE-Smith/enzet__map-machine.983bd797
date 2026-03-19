@@ -533,27 +533,6 @@ class Scheme:
         :param color_string: input color string representation
         :return: color specification
         """
-        if isinstance(color_specification, dict):
-            color: Color = self.get_color(color_specification["color"])
-            if "darken" in color_specification:
-                percent: float = float(color_specification["darken"])
-                color.set_luminance(color.get_luminance() * (1 - percent))
-            if "lighten" in color_specification:
-                percent: float = float(color_specification["lighten"])
-                color.set_luminance(color.get_luminance() * (1 + percent))
-            if "desaturate" in color_specification:
-                amount: float = float(color_specification["desaturate"])
-                color.set_saturation(max(0, color.get_saturation() - amount))
-            if "saturate" in color_specification:
-                amount: float = float(color_specification["saturate"])
-                color.set_saturation(min(1, color.get_saturation() + amount))
-            return color
-
-        if color_specification.startswith("$"):
-            name: str = color_specification[1:]
-            if name in self.variables:
-                specification: str | dict = self.variables[name]
-                return self.get_color(specification)
 
         try:
             return Color(color_specification)
