@@ -604,7 +604,7 @@ class Road(Tagged):
         if self.tags.get("bridge") == "yes":
             color = self.scheme.get_color("$bridge_color")
         if self.tags.get("ford") == "yes":
-            color = self.scheme.get_color("$ford_color")
+            pass
         if self.tags.get("embankment") == "yes":
             color = self.scheme.get_color("$embankment_color")
         return color
@@ -893,14 +893,6 @@ class Roads:
     def __init__(self) -> None:
         self.roads: list[Road] = []
         self.nodes: dict[int, list[tuple[Road, int]]] = {}
-
-    def append(self, road: Road) -> None:
-        """Add road and update connections."""
-        self.roads.append(road)
-        for index, node in enumerate(road.nodes):
-            if node.id_ not in self.nodes:
-                self.nodes[node.id_] = []
-            self.nodes[node.id_].append((road, index))
 
     def draw_simple(self, svg: Drawing) -> None:
         """Draw roads as styled figures, usually lines with outlines."""
