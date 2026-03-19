@@ -793,13 +793,6 @@ class WaterRelationProcessor:
                 if node_index < len(boundary)
             )
             boundary_points.append(exit_.coordinates.copy())
-
-            cw_path = self._get_clockwise_bounding_box_path(
-                exit_.coordinates,
-                exit_.edge,
-                entry.coordinates,
-                entry.edge,
-            )
             ccw_path = self._get_ccw_bounding_box_path(
                 exit_.coordinates,
                 exit_.edge,
