@@ -91,37 +91,6 @@ class TextConstructor:
             text, self.default_color, self.default_out_color, size=size
         )
 
-    def get_text(
-        self, tags: dict[str, Any], processed: set[str]
-    ) -> list[Label]:
-        """Get text representation of writable tags."""
-        texts: list[Label] = []
-        values: list[str] = []
-
-        if "voltage:primary" in tags:
-            values.append(tags["voltage:primary"])
-            processed.add("voltage:primary")
-
-        if "voltage:secondary" in tags:
-            values.append(tags["voltage:secondary"])
-            processed.add("voltage:secondary")
-
-        if "voltage" in tags:
-            values = tags["voltage"].split(";")
-            processed.add("voltage")
-
-        if values:
-            texts.append(self.label(", ".join(map(format_voltage, values))))
-
-        if "frequency" in tags:
-            text: str = ", ".join(
-                map(format_frequency, tags["frequency"].split(";"))
-            )
-            texts.append(self.label(text))
-            processed.add("frequency")
-
-        return texts
-
     def construct_text(
         self,
         tags: Tags,
