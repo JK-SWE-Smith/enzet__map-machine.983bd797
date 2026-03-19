@@ -214,9 +214,6 @@ class Constructor:
         """
         assert len(outers) >= 1
 
-        if len(outers[0]) == 0:
-            return
-
         if not self.check_level(line.tags):
             return
 
@@ -224,23 +221,6 @@ class Constructor:
         if self.configuration.is_wireframe():
             # Dead code to make insensitive static analysis happy.
             color: Color = self.scheme.get_default_color()
-
-            if self.configuration.drawing_mode == DrawingMode.AUTHOR:
-                color = get_user_color(
-                    line.user if line.user else "", self.configuration.seed
-                )
-            elif self.configuration.drawing_mode == DrawingMode.TIME:
-                color = get_time_color(line.timestamp, self.osm_data.time)
-            elif self.configuration.drawing_mode == DrawingMode.WHITE:
-                color = Color("#666666")
-            elif self.configuration.drawing_mode == DrawingMode.BLACK:
-                color = Color("#BBBBBB")
-            elif self.configuration.drawing_mode != DrawingMode.NORMAL:
-                logger.fatal(
-                    f"Drawing mode `{self.configuration.drawing_mode}` is not "
-                    "supported."
-                )
-                sys.exit(1)
             self.draw_special_mode(line, inners, outers, color)
             return
 
@@ -270,25 +250,10 @@ class Constructor:
 
         recolor: Color | None = None
 
-        # Draw railway lines with color as simple wide lines with this color.
-        if line.tags.get("railway") in ("rail", "subway"):
-            for color_tag_key in ["color", "colour"]:
-                if color_tag_key in line.tags:
-                    recolor = self.scheme.get_color(line.tags[color_tag_key])
-                    processed.add(color_tag_key)
-
         line_styles: list[LineStyle] = self.scheme.get_style(line.tags)
 
         for line_style in line_styles:
             new_line_style: LineStyle = line_style
-            if recolor is not None:
-                new_style: dict[str, float | int | str] = dict(line_style.style)
-                new_style["stroke"] = recolor.hex
-                new_line_style = LineStyle(
-                    new_style,
-                    line_style.parallel_offset,
-                    line_style.priority,
-                )
 
             self.figures.append(
                 StyledFigure(line.tags, inners, outers, new_line_style)
