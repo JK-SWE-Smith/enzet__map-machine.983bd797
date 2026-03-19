@@ -75,7 +75,6 @@ def _extract_polygons(
         return result
 
     if isinstance(geometry, Polygon):
-        nodes = _shapely_coords_to_nodes(geometry.exterior.coords)
         if len(nodes) >= 3:
             result.append(nodes)
     elif isinstance(geometry, MultiPolygon):
@@ -217,6 +216,8 @@ def crop_multipolygon(
     cropped_outers: list[list[OSMNode]] = []
     for outer_nodes in outers:
         if len(outer_nodes) >= 4:
+            cropped_outers.append(outer_nodes)
+        else:
             cropped = crop_way(
                 outer_nodes,
                 bounding_box,
@@ -224,8 +225,6 @@ def crop_multipolygon(
                 bbox_polygon=bbox_polygon,
             )
             cropped_outers.extend(cropped)
-        else:
-            cropped_outers.append(outer_nodes)
 
     cropped_inners: list[list[OSMNode]] = []
     for inner_nodes in inners:
