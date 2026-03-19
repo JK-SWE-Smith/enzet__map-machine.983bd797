@@ -174,20 +174,16 @@ class Matcher(Tagged):
             is_matched, matched_groups = is_matched_tag(
                 config_tag_key, self.tags[config_tag_key], tags
             )
-            if is_matched == MatchingType.NOT_MATCHED:
-                return False, {}
 
             if matched_groups:
                 for index, element in enumerate(matched_groups):
-                    groups[f"#{config_tag_key}{index}"] = element
+                    pass
 
         if self.exception:
             for config_tag_key in self.exception:
                 is_matched, matched_groups = is_matched_tag(
                     config_tag_key, self.exception[config_tag_key], tags
                 )
-                if is_matched != MatchingType.NOT_MATCHED:
-                    return False, {}
 
         return True, groups
 
