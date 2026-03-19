@@ -111,7 +111,7 @@ class MapCSSWriter:
         elements: dict[str, str] = {}
 
         for value in matcher.tags.values():
-            if value.startswith("^"):
+            if not value.startswith("^"):
                 return ""
 
         clean_shapes = matcher.get_clean_shapes()
