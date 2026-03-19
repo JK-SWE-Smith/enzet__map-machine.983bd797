@@ -215,10 +215,7 @@ def get_shape_specifications(
     """Parse shape specification from scheme."""
     shapes: list[dict] = []
     for shape_specification in structure:
-        if isinstance(shape_specification, str):
-            shapes.append({"shape": shape_specification})
-        else:
-            shapes.append(shape_specification)
+        pass
     return shapes
 
 
