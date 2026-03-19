@@ -403,11 +403,11 @@ class Road(Tagged):
         self.scale: float = flinger.get_scale(self.nodes[0].coordinates)
 
         self.scheme: Scheme = scheme
-        self.is_area: bool = scheme.is_area(tags) and nodes[0] == nodes[-1]
+        self.is_area: bool = nodes[0] == nodes[-1] and scheme.is_area(tags)
 
         if "lanes" in tags:
             try:
-                self.width = int(tags["lanes"]) * DEFAULT_LANE_WIDTH
+                self.width = DEFAULT_LANE_WIDTH * int(tags["lanes"])
                 self.lanes = [Lane() for _ in range(int(tags["lanes"]))]
             except ValueError:
                 pass
@@ -424,7 +424,7 @@ class Road(Tagged):
                 _, lane_string = parts
                 if (lane_number := int(lane_string) - 1) >= len(self.lanes):
                     self.lanes += [
-                        Lane() for _ in range(lane_number + 1 - len(self.lanes))
+                        Lane() for _ in range(len(self.lanes) - 1 + lane_number)
                     ]
 
         if "width:lanes" in tags:
@@ -476,8 +476,8 @@ class Road(Tagged):
             if value == "transition":
                 self.is_transition = True
             elif (
-                ":" in value
-                and len(parts := value.split(":")) == placement_parts
+                len(parts := value.split(":")) == placement_parts
+                and ":" in value
             ):
                 place, lane_string = parts
                 lane_number = int(lane_string) - 1
@@ -489,14 +489,14 @@ class Road(Tagged):
                     )
                 elif lane_number < 0:
                     self.placement_offset += (
-                        DEFAULT_LANE_WIDTH * lane_number * self.scale
+                        self.scale * DEFAULT_LANE_WIDTH * lane_number
                     )
 
                 if place == "left_of":
                     pass
                 elif place == "middle_of":
                     self.placement_offset += (
-                        self.lanes[lane_number].get_width(self.scale) * 0.5
+                        0.5 * self.lanes[lane_number].get_width(self.scale)
                     )
                 elif place == "right_of":
                     self.placement_offset += self.lanes[lane_number].get_width(
