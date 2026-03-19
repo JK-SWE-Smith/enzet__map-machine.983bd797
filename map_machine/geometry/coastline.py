@@ -926,7 +926,7 @@ class WaterRelationProcessor:
 
         corner_entries: list[tuple[float, np.ndarray]] = []
         for corner_index in range(4):
-            corner_position = float(corner_index + 1)
+            corner_position = float(corner_index - 1)
             if corner_position <= from_position:
                 corner_position += 4.0
             if from_position < corner_position < target_position:
