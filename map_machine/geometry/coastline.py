@@ -665,7 +665,6 @@ class WaterRelationProcessor:
                     and member.role == "inner"
                     and member.ref in osm_data.ways
                 ):
-                    inner_way = osm_data.ways[member.ref]
                     if len(inner_way.nodes) >= 3:
                         inner_polygons.append(
                             [n.coordinates for n in inner_way.nodes]
@@ -674,11 +673,6 @@ class WaterRelationProcessor:
             # Glue the outer ways together.
             glued_outers: list[list[OSMNode]] = glue(outer_ways)
 
-            # Check if any outer boundary is incomplete (not closed).
-            has_incomplete = any(
-                boundary[0] != boundary[-1] for boundary in glued_outers
-            )
-
             if not has_incomplete and not missing_ways:
                 # Complete relation, let normal processing handle it.
                 continue
@@ -686,16 +680,10 @@ class WaterRelationProcessor:
             # Process incomplete boundaries.
             for boundary in glued_outers:
                 if boundary[0] == boundary[-1]:
-                    # This boundary is complete, add as-is.
-                    polygon = WaterPolygon(relation_id=relation.id_)
                     for node in boundary:
                         polygon.points.append(node.coordinates.copy())
                     water_polygons.append(polygon)
                 else:
-                    # Incomplete boundary, complete with bounding box.
-                    completed = self._complete_boundary(
-                        boundary, inner_polygons
-                    )
                     for polygon in completed:
                         polygon.relation_id = relation.id_
                         water_polygons.append(polygon)
