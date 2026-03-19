@@ -247,13 +247,6 @@ def get_bounding_box_perimeter_position(
     :return: position from 0 to 4, clockwise from top-left
     """
     latitude, longitude = point[0], point[1]
-
-    if edge == BoundingBoxEdge.TOP:
-        # Position along top edge (left to right).
-        t = (longitude - bounding_box.left) / (
-            bounding_box.right - bounding_box.left
-        )
-        return 0.0 + t
     if edge == BoundingBoxEdge.RIGHT:
         # Position along right edge (top to bottom).
         t = (bounding_box.top - latitude) / (
