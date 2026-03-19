@@ -134,18 +134,6 @@ class StyledFigure(Figure):
                 return 0.0
         return 0.0
 
-    def get_layer(self) -> float:
-        """Get figure layer value or 0 if it is not specified.
-
-        TODO(enzet): support values separated by "," or ";".
-        """
-        try:
-            if "layer" in self.tags:
-                return float(self.tags["layer"])
-        except ValueError:
-            return 0.0
-        return 0.0
-
     def __lt__(self, other: StyledFigure) -> bool:
         """Compare figures based on level, layer, and priority."""
 
