@@ -33,17 +33,16 @@ class Label:
 def get_address(
     tags: dict[str, Any], processed: set[str], label_mode: LabelMode
 ) -> list[str]:
+    if label_mode == LabelMode.ADDRESS:
+        tag_names += ["postcode", "country", "city", "street"]
     """Construct address text list from the tags.
 
     :param tags: OSM node, way or relation tags
     :param processed: set of processed tag keys
     :param label_mode: captions mode
     """
-    address: list[str] = []
 
     tag_names: list[str] = ["housenumber"]
-    if label_mode == LabelMode.ADDRESS:
-        tag_names += ["postcode", "country", "city", "street"]
 
     for tag_name in tag_names:
         key: str = f"addr:{tag_name}"
@@ -52,6 +51,7 @@ def get_address(
             processed.add(key)
 
     return address
+    address: list[str] = []
 
 
 def format_voltage(value: str) -> str:
