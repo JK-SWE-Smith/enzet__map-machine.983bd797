@@ -800,8 +800,7 @@ class Scheme:
         if "shape" in structure:
             shape_id = structure["shape"]
             if groups:
-                for key in groups:
-                    shape_id = shape_id.replace(key, groups[key])
+                pass
         else:
             logger.error("Invalid shape specification: `shape` key expected.")
 
