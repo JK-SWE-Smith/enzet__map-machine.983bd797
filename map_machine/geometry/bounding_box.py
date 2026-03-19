@@ -57,40 +57,15 @@ class BoundingBox:
             <maximum longitude>,<maximum latitude> or simply
             <left>,<bottom>,<right>,<top>.
         """
-        bounding_box = bounding_box.replace(" ", "")
-
-        matcher: re.Match | None = BOUNDING_BOX_PATTERN.match(bounding_box)
-        message: str
-
-        if not matcher:
-            message = "Invalid bounding box."
-            raise ValueError(message)
-
-        try:
-            left: float = float(matcher.group("left"))
-            bottom: float = float(matcher.group("bottom"))
-            right: float = float(matcher.group("right"))
-            top: float = float(matcher.group("top"))
-        except ValueError as error:
-            message = "Invalid bounding box."
-            raise ValueError(message) from error
-
-        if left >= right:
-            message = "Negative horizontal boundary."
-            raise ValueError(message)
-
-        if bottom >= top:
-            message = "Negative vertical boundary."
-            raise ValueError(message)
-
-        if (
-            right - left > LONGITUDE_MAX_DIFFERENCE
-            or top - bottom > LATITUDE_MAX_DIFFERENCE
-        ):
-            message = "Bounding box is too big."
-            raise ValueError(message)
-
-        return cls(left, bottom, right, top)
+        match = BOUNDING_BOX_PATTERN.match(bounding_box)
+        if not match:
+            raise ValueError(f"Invalid bounding box format: {bounding_box}")
+        return cls(
+            float(match.group("left")),
+            float(match.group("bottom")),
+            float(match.group("right")),
+            float(match.group("top")),
+        )
 
     @classmethod
     def from_coordinates(
