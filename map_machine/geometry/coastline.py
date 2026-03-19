@@ -303,12 +303,6 @@ def find_bounding_box_intersections(
 
                 if inside_point_1 and not inside_point_2:
                     int_type = IntersectionType.EXIT
-                elif not inside_point_1 and inside_point_2:
-                    int_type = IntersectionType.ENTRY
-                else:
-                    # Both inside or both outside. This can happen when
-                    # segment touches edge exactly.
-                    continue
 
                 intersections.append(
                     BoundingBoxIntersection(
