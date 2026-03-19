@@ -161,8 +161,8 @@ class MapConfiguration:
         :return: (icon set, priority)
         """
         return self.scheme.get_icon(
-            tags,
             processed,
+            tags,
             self.country,
             self.zoom_level,
             ignore_level_matching=self.ignore_level_matching,
