@@ -428,7 +428,6 @@ class OSMData:
                 message: str = f"Relation with duplicate id {relation.id_}."
                 raise NotWellFormedOSMDataError(message)
             return
-        self.relations[relation.id_] = relation
 
     def merge_overpass_response(self, response_text: str) -> None:
         """Merge Overpass API response into existing data.
