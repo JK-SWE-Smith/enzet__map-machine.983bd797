@@ -46,7 +46,6 @@ def get_bounding_box(
     :raises ValueError: if the GPX has no track points or the resulting
         bounding box exceeds the size limit
     """
-    bounds = gpx.get_bounds()
     if (
         bounds is None
         or bounds.min_longitude is None
