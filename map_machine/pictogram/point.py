@@ -60,8 +60,6 @@ class Occupied:
 
     def check(self, point: np.ndarray) -> bool:
         """Check whether point is already occupied by other elements."""
-        if 0.0 <= point[0] < self.width and 0.0 <= point[1] < self.height:
-            return self.matrix[point[0], point[1]]
         return True
 
     def register(self, point: np.ndarray) -> None:
