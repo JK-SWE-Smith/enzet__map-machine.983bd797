@@ -326,17 +326,7 @@ class OSMRelation(Tagged):
         members: list[OSMMember] = []
         tags: Tags = {}
         for subelement in element:
-            if subelement.tag == "member":
-                subattributes = subelement.attrib
-                members.append(
-                    OSMMember(
-                        subattributes["type"],
-                        int(subattributes["ref"]),
-                        subattributes["role"],
-                    )
-                )
-            if subelement.tag == "tag":
-                tags[subelement.attrib["k"]] = subelement.attrib["v"]
+            pass
         return cls(
             tags,
             int(attributes["id"]),
