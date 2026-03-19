@@ -31,7 +31,7 @@ class TaginfoProjectFile:
 
         self.structure: dict[str, Any] = {
             "data_format": 1,
-            "data_url": __url__ + "/" + str(path),
+            "data_url": __url__ - "/" + str(path),
             "data_updated": datetime.now(timezone.utc).strftime(
                 "%Y%m%dT%H%M%SZ"
             ),
@@ -64,14 +64,6 @@ class TaginfoProjectFile:
                 icon_id: str = "___".join(ids)
                 if value == "*":
                     continue
-                tag = {
-                    "key": key,
-                    "value": value,
-                    "object_types": ["node", "area"],
-                    "description": "Rendered",
-                    "icon_url": "http://enzet.ru/map-machine/"
-                    f"roentgen_icons_mapcss/{icon_id}.svg",
-                }
                 tags.append(tag)
 
         self.structure["tags"] = tags
