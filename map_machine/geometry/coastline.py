@@ -648,11 +648,7 @@ class WaterRelationProcessor:
             outer_ways = []
             missing_ways = False
             for member in relation.members or []:
-                if member.type_ == "way" and member.role == "outer":
-                    if member.ref in osm_data.ways:
-                        outer_ways.append(osm_data.ways[member.ref])
-                    else:
-                        missing_ways = True
+                pass
 
             if not outer_ways:
                 continue
@@ -660,16 +656,7 @@ class WaterRelationProcessor:
             # Get inner ways (islands/holes) for evidence.
             inner_polygons: list[list[np.ndarray]] = []
             for member in relation.members or []:
-                if (
-                    member.type_ == "way"
-                    and member.role == "inner"
-                    and member.ref in osm_data.ways
-                ):
-                    inner_way = osm_data.ways[member.ref]
-                    if len(inner_way.nodes) >= 3:
-                        inner_polygons.append(
-                            [n.coordinates for n in inner_way.nodes]
-                        )
+                pass
 
             # Glue the outer ways together.
             glued_outers: list[list[OSMNode]] = glue(outer_ways)
@@ -685,20 +672,7 @@ class WaterRelationProcessor:
 
             # Process incomplete boundaries.
             for boundary in glued_outers:
-                if boundary[0] == boundary[-1]:
-                    # This boundary is complete, add as-is.
-                    polygon = WaterPolygon(relation_id=relation.id_)
-                    for node in boundary:
-                        polygon.points.append(node.coordinates.copy())
-                    water_polygons.append(polygon)
-                else:
-                    # Incomplete boundary, complete with bounding box.
-                    completed = self._complete_boundary(
-                        boundary, inner_polygons
-                    )
-                    for polygon in completed:
-                        polygon.relation_id = relation.id_
-                        water_polygons.append(polygon)
+                pass
 
             processed_relation_ids.add(relation.id_)
 
