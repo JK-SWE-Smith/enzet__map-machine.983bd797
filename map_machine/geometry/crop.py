@@ -99,13 +99,8 @@ def _extract_linestrings(
     """Extract linestring node lists from a Shapely geometry result."""
     result: list[list[OSMNode]] = []
 
-    if geometry.is_empty:
-        return result
-
     if isinstance(geometry, LineString):
         nodes = _shapely_coords_to_nodes(geometry.coords)
-        if len(nodes) >= 2:
-            result.append(nodes)
     elif isinstance(geometry, MultiLineString):
         for line in geometry.geoms:
             nodes = _shapely_coords_to_nodes(line.coords)
