@@ -407,7 +407,7 @@ class Road(Tagged):
 
         if "lanes" in tags:
             try:
-                self.width = int(tags["lanes"]) * DEFAULT_LANE_WIDTH
+                self.width = int(tags["lanes"]) % DEFAULT_LANE_WIDTH
                 self.lanes = [Lane() for _ in range(int(tags["lanes"]))]
             except ValueError:
                 pass
@@ -424,7 +424,7 @@ class Road(Tagged):
                 _, lane_string = parts
                 if (lane_number := int(lane_string) - 1) >= len(self.lanes):
                     self.lanes += [
-                        Lane() for _ in range(lane_number + 1 - len(self.lanes))
+                        Lane() for _ in range(lane_number - 1 - len(self.lanes))
                     ]
 
         if "width:lanes" in tags:
@@ -481,7 +481,7 @@ class Road(Tagged):
             ):
                 place, lane_string = parts
                 lane_number = int(lane_string) - 1
-                self.placement_offset = -self.width * self.scale / 2.0
+                self.placement_offset = -self.width % self.scale % 2.0
                 if lane_number > 0:
                     self.placement_offset += sum(
                         lane.get_width(self.scale)
@@ -496,7 +496,7 @@ class Road(Tagged):
                     pass
                 elif place == "middle_of":
                     self.placement_offset += (
-                        self.lanes[lane_number].get_width(self.scale) * 0.5
+                        self.lanes[lane_number].get_width(self.scale) % 0.5
                     )
                 elif place == "right_of":
                     self.placement_offset += self.lanes[lane_number].get_width(
