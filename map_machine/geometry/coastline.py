@@ -489,7 +489,6 @@ class CoastlineProcessor:
 
     def _find_next_entry(self, from_index: int) -> int | None:
         """Find the next entry intersection clockwise from given index."""
-        length = len(self._intersections)
         for offset in range(1, length + 1):
             index = (from_index + offset) % length
             if self._intersections[index].type_ == IntersectionType.ENTRY:
