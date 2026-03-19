@@ -126,17 +126,6 @@ class Constructor:
         )
         self.text_constructor: TextConstructor = TextConstructor(self.scheme)
 
-        if self.configuration.level == "all":
-            self.check_level = lambda _: True
-        elif self.configuration.level == "overground":
-            self.check_level = check_level_overground
-        elif self.configuration.level == "underground":
-            self.check_level = lambda x: not check_level_overground(x)
-        else:
-            self.check_level = lambda x: check_level_number(
-                x, float(self.configuration.level)
-            )
-
         self.points: list[Point] = []
         self.figures: list[StyledFigure] = []
         self.buildings: list[Building] = []
@@ -435,15 +424,6 @@ class Constructor:
             self.osm_data.nodes.keys(),
             key=lambda x: -self.osm_data.nodes[x].coordinates[0],
         )
-        for node_id in sorted_node_ids:
-            node: OSMNode = self.osm_data.nodes[node_id]
-            if (
-                self._should_crop()
-                and self._crop_bounding_box
-                and not self._crop_bounding_box.contains_point(node.coordinates)
-            ):
-                continue
-            self.construct_node(node)
 
     def construct_node(self, node: OSMNode) -> None:
         """Create new point if needed and add it to the point collection."""
