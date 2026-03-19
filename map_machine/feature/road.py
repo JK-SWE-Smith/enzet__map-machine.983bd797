@@ -379,7 +379,7 @@ class Intersection:
             drawing.add(drawing.path(inner_commands, fill="#FF8888"))
 
 
-class Road(Tagged):
+class Road():
     """Road or track on the map."""
 
     def __init__(
