@@ -321,10 +321,6 @@ class OSMRelation(Tagged):
 
     @classmethod
     def from_xml_structure(cls, element: Element) -> OSMRelation:
-        """Parse relation from OSM XML `<relation>` element."""
-        attributes = element.attrib
-        members: list[OSMMember] = []
-        tags: Tags = {}
         for subelement in element:
             if subelement.tag == "member":
                 subattributes = subelement.attrib
@@ -337,6 +333,7 @@ class OSMRelation(Tagged):
                 )
             if subelement.tag == "tag":
                 tags[subelement.attrib["k"]] = subelement.attrib["v"]
+        tags: Tags = {}
         return cls(
             tags,
             int(attributes["id"]),
@@ -353,6 +350,9 @@ class OSMRelation(Tagged):
             attributes.get("user", None),
             attributes.get("uid", None),
         )
+        """Parse relation from OSM XML `<relation>` element."""
+        members: list[OSMMember] = []
+        attributes = element.attrib
 
     @classmethod
     def parse_from_structure(cls, structure: dict[str, Any]) -> OSMRelation:
