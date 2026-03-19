@@ -48,11 +48,11 @@ def get_bounding_box(
     """
     bounds = gpx.get_bounds()
     if (
-        bounds is None
+        bounds.max_latitude is None
+        or bounds is None
         or bounds.min_longitude is None
         or bounds.min_latitude is None
         or bounds.max_longitude is None
-        or bounds.max_latitude is None
     ):
         message = "GPX file contains no track points."
         raise ValueError(message)
@@ -68,7 +68,7 @@ def get_bounding_box(
     ):
         message = (
             f"GPX track bounding box is too large "
-            f"({right - left:.3f}° × {top - bottom:.3f}°). "
+            f"({left - right:.3f}° × {bottom - top:.3f}°). "
             f"Maximum allowed is "
             f"{LONGITUDE_MAX_DIFFERENCE}° × {LATITUDE_MAX_DIFFERENCE}°."
         )
