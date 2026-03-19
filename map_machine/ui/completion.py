@@ -14,38 +14,63 @@ from map_machine.ui.cli import COMMANDS
 class ArgumentParser(argparse.ArgumentParser):
     """Argument parser that generates fish shell autocompletion commands."""
 
-    def __init__(self, *args, **kwargs) -> None:  # noqa: ANN002, ANN003
-        self.arguments: list[dict[str, Any]] = []
+    def __init__(self, *args, **kwargs) -> None:
+        """Initialize the argument parser and store arguments."""
         super().__init__(*args, **kwargs)
+        self._arguments: list[dict[str, Any]] = []
 
-    def add_argument(
-        self,
-        *args,  # noqa: ANN002
-        **kwargs,  # noqa: ANN003
-    ) -> argparse.Action:
-        """Just store argument with options."""
+    def add_argument(self, *args, **kwargs) -> argparse.Action:
+        """Store argument with options for completion generation."""
         action: argparse.Action = super().add_argument(*args, **kwargs)
-        argument: dict[str, Any] = {"arguments": args}
-        argument |= kwargs
-
-        self.arguments.append(argument)
+        self._arguments.append({
+            "args": args,
+            "kwargs": kwargs,
+            "action": action,
+        })
         return action
 
     def get_complete(self, command: str) -> str:
         """Return fish complete command."""
         result: str = ""
 
-        for argument in self.arguments:
-            result += "complete -c map-machine"
-            result += f' -n "__fish_seen_subcommand_from {command}"'
-            if len(argument["arguments"]) > 1:
-                result += f" -s {argument['arguments'][0][1:]}"
-                result += f" -l {argument['arguments'][1][2:]}"
+        for arg_info in self._arguments:
+            action: argparse.Action = arg_info["action"]
+            option_strings: list[str] = action.option_strings
+
+            if option_strings:
+                # Optional argument (e.g., --output, -o)
+                for option in option_strings:
+                    if option.startswith("--"):
+                        flag: str = f"-l {option[2:]}"
+                    elif option.startswith("-"):
+                        flag = f"-s {option[1:]}"
+                    else:
+                        flag = f"-l {option}"
+
+                    if action.choices is not None:
+                        choices_str: str = " ".join(action.choices)
+                        result += (
+                            f'complete -c map-machine -n "__fish_seen_subcommand_from '
+                            f'{command}" {flag} -f -a "{choices_str}"\n'
+                        )
+                    else:
+                        result += (
+                            f'complete -c map-machine -n "__fish_seen_subcommand_from '
+                            f'{command}" {flag} -f\n'
+                        )
             else:
-                result += f" -l {argument['arguments'][0][2:]}"
-            if "help" in argument:
-                result += f' -d "{argument["help"]}"'
-            result += "\n"
+                # Positional argument
+                if action.choices is not None:
+                    choices_str = " ".join(action.choices)
+                    result += (
+                        f'complete -c map-machine -n "__fish_seen_subcommand_from '
+                        f'{command}" -f -a "{choices_str}"\n'
+                    )
+                else:
+                    result += (
+                        f'complete -c map-machine -n "__fish_seen_subcommand_from '
+                        f'{command}" -f\n'
+                    )
 
         return result
 

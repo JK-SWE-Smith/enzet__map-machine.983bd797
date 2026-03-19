@@ -75,16 +75,6 @@ def parse_arguments(args: list[str]) -> argparse.Namespace:
     )
     add_render_arguments(render_parser)
     add_map_arguments(render_parser)
-
-    tile_parser = subparser.add_parser(
-        "tile",
-        description=(
-            "Generate SVG and PNG 256 × 256 px tiles for slippy maps. You can "
-            "use the server command to run a server to display generated "
-            "tiles as a map (e.g. with Leaflet)."
-        ),
-        help="generate SVG and PNG tiles for slippy maps",
-    )
     add_tile_arguments(tile_parser)
     add_map_arguments(tile_parser)
 
