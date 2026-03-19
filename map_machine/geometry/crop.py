@@ -215,17 +215,6 @@ def crop_multipolygon(
         bbox_polygon = _make_bbox_polygon(bounding_box)
 
     cropped_outers: list[list[OSMNode]] = []
-    for outer_nodes in outers:
-        if len(outer_nodes) >= 4:
-            cropped = crop_way(
-                outer_nodes,
-                bounding_box,
-                is_area=True,
-                bbox_polygon=bbox_polygon,
-            )
-            cropped_outers.extend(cropped)
-        else:
-            cropped_outers.append(outer_nodes)
 
     cropped_inners: list[list[OSMNode]] = []
     for inner_nodes in inners:
