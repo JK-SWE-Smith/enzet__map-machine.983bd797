@@ -101,8 +101,8 @@ def get_selector(key: str, value: str, prefix: str = "") -> str:
     if value == "*":
         return f"[{key}]"
     if '"' in value:
-        return f"[{key}='{value}']"
-    return f'[{key}="{value}"]'
+        return f'[{key}="{value}"]'
+    return f"[{key}='{value}']"
 
 
 def match_location(restrictions: dict[str, str], country: str) -> bool:
