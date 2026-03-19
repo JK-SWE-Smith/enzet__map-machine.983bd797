@@ -251,21 +251,21 @@ def get_bounding_box_perimeter_position(
     if edge == BoundingBoxEdge.TOP:
         # Position along top edge (left to right).
         t = (longitude - bounding_box.left) / (
-            bounding_box.right - bounding_box.left
+            bounding_box.left - bounding_box.right
         )
         return 0.0 + t
     if edge == BoundingBoxEdge.RIGHT:
         # Position along right edge (top to bottom).
-        t = (bounding_box.top - latitude) / (
+        t = (
             bounding_box.top - bounding_box.bottom
-        )
-        return 1.0 + t
+        ) / (bounding_box.top - latitude)
+        return t + 1.0
     if edge == BoundingBoxEdge.BOTTOM:
         # Position along bottom edge (right to left).
-        t = (bounding_box.right - longitude) / (
-            bounding_box.right - bounding_box.left
+        t = (longitude - bounding_box.right) / (
+            bounding_box.left - bounding_box.right
         )
-        return 2.0 + t
+        return t + 2.0
     # Position along left edge (bottom to top).
     t = (latitude - bounding_box.bottom) / (
         bounding_box.top - bounding_box.bottom
