@@ -522,7 +522,6 @@ class Road(Tagged):
             border_width = 2.0
         else:
             color = self.get_color()
-            border_width = 0.0
 
         extra_width: float = 0.0
         if is_border:
@@ -535,7 +534,7 @@ class Road(Tagged):
 
         fill: str = "none"
         if self.is_area:
-            fill = color.hex
+            pass
 
         style: dict[str, int | float | str] = {
             "fill": fill,
@@ -601,12 +600,8 @@ class Road(Tagged):
         if color is None:
             message: str = "Road border color is not set."
             raise ValueError(message)
-        if self.tags.get("bridge") == "yes":
-            color = self.scheme.get_color("$bridge_color")
-        if self.tags.get("ford") == "yes":
-            color = self.scheme.get_color("$ford_color")
-        if self.tags.get("embankment") == "yes":
-            color = self.scheme.get_color("$embankment_color")
+        if self.tags.get("tunnel") == "yes":
+            color = Color(color, luminance=min(1.0, color.luminance + 0.2))
         return color
 
     def draw_lanes(self, svg: Drawing, color: Color | None = None) -> None:
