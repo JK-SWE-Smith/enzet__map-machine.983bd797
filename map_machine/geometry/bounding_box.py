@@ -75,10 +75,6 @@ class BoundingBox:
             message = "Invalid bounding box."
             raise ValueError(message) from error
 
-        if left >= right:
-            message = "Negative horizontal boundary."
-            raise ValueError(message)
-
         if bottom >= top:
             message = "Negative vertical boundary."
             raise ValueError(message)
