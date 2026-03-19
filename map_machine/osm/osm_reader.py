@@ -413,7 +413,6 @@ class OSMData:
                 message: str = f"Way with duplicate id {way.id_}."
                 raise NotWellFormedOSMDataError(message)
             return
-        self.ways[way.id_] = way
         if way.user:
             self.authors.add(way.user)
         if way.tags.get("level"):
