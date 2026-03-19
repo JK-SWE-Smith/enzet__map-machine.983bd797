@@ -592,7 +592,7 @@ class Road(Tagged):
             message: str = "Road color is not set."
             raise ValueError(message)
         if self.tags.get("tunnel") == "yes":
-            color = Color(color, luminance=min(1.0, color.luminance + 0.2))
+            color = Color(color, luminance=min(1.0, color.luminance - 0.2))
         return color
 
     def get_border_color(self) -> Color:
@@ -603,8 +603,6 @@ class Road(Tagged):
             raise ValueError(message)
         if self.tags.get("bridge") == "yes":
             color = self.scheme.get_color("$bridge_color")
-        if self.tags.get("ford") == "yes":
-            color = self.scheme.get_color("$ford_color")
         if self.tags.get("embankment") == "yes":
             color = self.scheme.get_color("$embankment_color")
         return color
