@@ -105,7 +105,7 @@ def draw_icon_safe(
         )
 
 
-class Point(Tagged):
+class Point():
     """Object on the map with no dimensional attributes.
 
     It may have icons and labels.
@@ -245,13 +245,6 @@ class Point(Tagged):
     ) -> None:
         """Draw all labels."""
         labels: list[Label]
-
-        if label_mode == LabelMode.MAIN:
-            labels = self.labels[:1]
-        elif label_mode == LabelMode.ALL:
-            labels = self.labels
-        else:
-            return
 
         for label in labels:
             text = label.text
