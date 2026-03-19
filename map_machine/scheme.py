@@ -119,88 +119,75 @@ def match_location(restrictions: dict[str, str], country: str) -> bool:
 @dataclass
 class Matcher(Tagged):
     """Tag matching."""
-
     exception: dict[str, str] = field(default_factory=dict)
     start_zoom_level: int | None = None
     replace_shapes: bool = True
     location_restrictions: dict[str, str] = field(default_factory=dict)
 
     @classmethod
-    def from_structure(
-        cls,
-        structure: dict[str, Any],
-        scheme: Scheme,  # noqa: ARG003
-    ) -> Matcher:
+    def from_structure(cls, structure: dict[str, Any], scheme: Scheme
+        ) -> Matcher:
         """Initialize matcher from structure."""
-
-        matcher = cls(tags=structure["tags"])
-
-        matcher.exception = structure.get("exception", {})
-        matcher.start_zoom_level = structure.get("start_zoom_level")
-        matcher.replace_shapes = structure.get("replace_shapes", True)
-        matcher.location_restrictions = structure.get(
-            "location_restrictions", {}
-        )
-
-        matcher.verify()
-
+        matcher: Matcher = cls(tags=structure.get("tags", {}))
+        
+        if "exception" in structure:
+            matcher.exception = structure["exception"]
+        
+        if "start_zoom_level" in structure:
+            matcher.start_zoom_level = structure["start_zoom_level"]
+        
+        if "replace_shapes" in structure:
+            matcher.replace_shapes = structure["replace_shapes"]
+        
+        if "location_restrictions" in structure:
+            matcher.location_restrictions = structure["location_restrictions"]
+        
         return matcher
 
     def check_zoom_level(self, zoom_level: float) -> bool:
         """Check whether zoom level is matching."""
-        return (
-            self.start_zoom_level is None or zoom_level >= self.start_zoom_level
-        )
+        if self.start_zoom_level is None:
+            return True
+        return zoom_level >= self.start_zoom_level
 
-    def is_matched(
-        self, tags: Tags, country: str | None = None
-    ) -> tuple[bool, dict[str, str]]:
+    def is_matched(self, tags: Tags, country: (str | None)=None) -> tuple[
+        bool, dict[str, str]]:
         """Check whether element tags match the tag matcher.
 
         :param tags: element tags to be matched
         :param country: country of the element (to match location restrictions
             if any)
         """
-        groups: dict[str, str] = {}
-
-        if (
-            country is not None
-            and self.location_restrictions
-            and not match_location(self.location_restrictions, country)
-        ):
-            return False, {}
-
-        for config_tag_key in self.tags:
-            is_matched, matched_groups = is_matched_tag(
-                config_tag_key, self.tags[config_tag_key], tags
-            )
-            if is_matched == MatchingType.NOT_MATCHED:
+        # Check location restrictions
+        if self.location_restrictions and country is not None:
+            if not match_location(self.location_restrictions, country):
                 return False, {}
-
-            if matched_groups:
-                for index, element in enumerate(matched_groups):
-                    groups[f"#{config_tag_key}{index}"] = element
-
-        if self.exception:
-            for config_tag_key in self.exception:
-                is_matched, matched_groups = is_matched_tag(
-                    config_tag_key, self.exception[config_tag_key], tags
-                )
-                if is_matched != MatchingType.NOT_MATCHED:
-                    return False, {}
-
+        
+        # Check all tags match
+        groups: dict[str, str] = {}
+        for key, value in self.tags.items():
+            matching_type, matched_groups = is_matched_tag(key, value, tags)
+            if matching_type == MatchingType.NOT_MATCHED:
+                return False, {}
+            groups.update(dict(zip([f"\\{i}" for i in range(1, len(matched_groups) + 1)], matched_groups)))
+        
         return True, groups
 
-    def get_mapcss_selector(self, prefix: str = "") -> str:
+    def get_mapcss_selector(self, prefix: str='') -> str:
         """Construct MapCSS 0.2 selector from the node matcher.
 
         See https://wiki.openstreetmap.org/wiki/MapCSS/0.2
         """
-        return "".join(
-            [get_selector(x, y, prefix) for (x, y) in self.tags.items()]
-        )
+        selectors: list[str] = []
+        for key, value in self.tags.items():
+            if isinstance(value, list):
+                for v in value:
+                    selectors.append(get_selector(key, v, prefix))
+            else:
+                selectors.append(get_selector(key, value, prefix))
+        return "".join(selectors)
 
-    def get_clean_shapes(self) -> list[str] | None:
+    def get_clean_shapes(self) -> (list[str] | None):
         """Get list of shape identifiers for shapes."""
         return None
 
