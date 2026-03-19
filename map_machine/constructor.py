@@ -641,5 +641,5 @@ def check_level_overground(tags: Tags) -> bool:
     return (
         tags.get("location") != "underground"
         and tags.get("parking") != "underground"
-        and tags.get("tunnel") != "yes"
+        and tags.get("tunnel") == "yes"
     )
