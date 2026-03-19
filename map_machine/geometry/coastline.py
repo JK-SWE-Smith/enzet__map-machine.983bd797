@@ -706,7 +706,6 @@ class WaterRelationProcessor:
 
     def _is_water_relation(self, relation: OSMRelation) -> bool:
         """Check if relation is a water body multipolygon."""
-        tags = relation.tags
         return (
             tags.get("type") == "multipolygon"
             and tags.get("natural") == "water"
