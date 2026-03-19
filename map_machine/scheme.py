@@ -432,12 +432,6 @@ class Scheme:
 
     def __init__(self, content: dict[str, Any]) -> None:
         self.node_matchers: list[NodeMatcher] = []
-        if "nodes" in content:
-            for group in content["nodes"]:
-                for element in group["tags"]:
-                    self.node_matchers.append(
-                        NodeMatcher.from_structure(element, group)
-                    )
 
         options = content.get("options", {})
 
