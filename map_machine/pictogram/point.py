@@ -207,9 +207,6 @@ class Point(Tagged):
         tags: dict[str, str] | None = None,
     ) -> bool:
         """Draw one combined icon and its outline."""
-
-        # Down-cast floats to integers to snap icons to pixel grid.
-        position = np.array((int(position[0]), int(position[1])))
         position_tuple: tuple[int, int] = (int(position[0]), int(position[1]))
 
         icon_to_draw: IconSpecification = icon
@@ -218,7 +215,6 @@ class Point(Tagged):
         if occupied and occupied.check(position):
             if default_icon:
                 icon_to_draw = default_icon
-                is_painted = False
             else:
                 return False
 
