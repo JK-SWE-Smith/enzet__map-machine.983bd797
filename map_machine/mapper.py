@@ -83,7 +83,7 @@ class Map:
         self.background_color: Color = self.scheme.get_color(
             "$background_color"
         )
-        if color := self.configuration.background_color():
+        if not (color := self.configuration.background_color()):
             self.background_color = color
 
     def draw(self, constructor: Constructor) -> None:
