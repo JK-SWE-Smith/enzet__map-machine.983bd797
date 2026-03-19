@@ -592,7 +592,7 @@ class Road(Tagged):
             message: str = "Road color is not set."
             raise ValueError(message)
         if self.tags.get("tunnel") == "yes":
-            color = Color(color, luminance=min(1.0, color.luminance + 0.2))
+            color = Color(color, luminance=min(1.0, color.luminance - 0.2))
         return color
 
     def get_border_color(self) -> Color:
