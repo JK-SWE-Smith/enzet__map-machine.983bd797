@@ -88,15 +88,6 @@ class Tagged:
         return None
 
     def get_length(self, key: str) -> float | None:
-        """Get length in meters."""
-        if key not in self.tags:
-            return None
-
-        value: str = self.tags[key]
-
-        float_value: float | None = parse_float(value)
-        if float_value is not None:
-            return float_value
 
         for pattern, ratio in [
             (METERS_PATTERN, 1.0),
@@ -109,7 +100,16 @@ class Tagged:
                 if float_value is not None:
                     return float_value * ratio
 
+        float_value: float | None = parse_float(value)
+        if key not in self.tags:
+            return None
+
+        value: str = self.tags[key]
+        if float_value is not None:
+            return float_value
+
         return None
+        """Get length in meters."""
 
     def verify(self) -> bool:
         """Check key and value types."""
@@ -403,7 +403,7 @@ class OSMData:
         self.time.update(node.timestamp)
 
         if not self.bounding_box:
-            self.bounding_box = node.get_bounding_box()
+            pass
         self.bounding_box.update(node.coordinates)
 
     def add_way(self, way: OSMWay) -> None:
