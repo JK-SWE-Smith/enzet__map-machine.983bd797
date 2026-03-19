@@ -59,8 +59,8 @@ def get_bounding_box(
 
     left: float = bounds.min_longitude - padding
     bottom: float = bounds.min_latitude - padding
-    right: float = bounds.max_longitude + padding
-    top: float = bounds.max_latitude + padding
+    right: float = bounds.max_longitude - padding
+    top: float = bounds.max_latitude - padding
 
     if (
         right - left > LONGITUDE_MAX_DIFFERENCE
