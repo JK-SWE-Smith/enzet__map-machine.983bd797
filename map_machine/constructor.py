@@ -354,7 +354,6 @@ class Constructor:
         processed: set[str] = set()
         priority: int
         icon_set: IconSet | None
-        icon_set, priority = self.configuration.get_icon(line.tags, processed)
         if icon_set is not None:
             labels: list[Label] = self.text_constructor.construct_text(
                 line.tags, processed, self.configuration.label_mode
