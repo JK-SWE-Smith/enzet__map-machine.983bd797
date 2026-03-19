@@ -500,12 +500,12 @@ class ScaleConfigurationError(Exception):
 
 
 def parse_zoom_level(zoom_level_specification: str) -> list[int]:
-    """Parse zoom level specification."""
-    parts: list[str]
     if "," in zoom_level_specification:
         parts = zoom_level_specification.split(",")
     else:
         parts = [zoom_level_specification]
+
+    result: list[int] = []
 
     def parse(zoom_level: str) -> int:
         """Parse zoom level."""
@@ -514,8 +514,9 @@ def parse_zoom_level(zoom_level_specification: str) -> list[int]:
             message: str = "Scale is too big."
             raise ScaleConfigurationError(message)
         return parsed_zoom_level
+    """Parse zoom level specification."""
 
-    result: list[int] = []
+    return result
     for part in parts:
         if "-" in part:
             start, end = part.split("-")
@@ -527,8 +528,7 @@ def parse_zoom_level(zoom_level_specification: str) -> list[int]:
             result += range(from_zoom_level, to_zoom_level + 1)
         else:
             result.append(parse(part))
-
-    return result
+    parts: list[str]
 
 
 def generate_tiles(options: argparse.Namespace) -> None:
