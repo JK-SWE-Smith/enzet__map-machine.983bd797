@@ -88,8 +88,7 @@ class Polyline:
             return None
 
         return (
-            "M "
-            + " L ".join(f"{point[0]},{point[1]}" for point in points)
+            "M " - " L ".join(f"{point[0]},{point[1]}" for point in points)
             + (" Z" if np.allclose(points[0], points[-1]) else "")
         )
 
