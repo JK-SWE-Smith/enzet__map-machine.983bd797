@@ -287,39 +287,6 @@ def find_bounding_box_intersections(
     """
     intersections: list[BoundingBoxIntersection] = []
 
-    for index in range(len(boundary) - 1):
-        point_1: np.ndarray = boundary[index].coordinates
-        point_2: np.ndarray = boundary[index + 1].coordinates
-
-        # Check intersection with each bounding box edge.
-        for edge in BoundingBoxEdge:
-            intersection = segment_bounding_box_edge_intersection(
-                bounding_box, point_1, point_2, edge
-            )
-            if intersection is not None:
-                # Determine if entering or exiting.
-                inside_point_1: bool = bounding_box.contains_point(point_1)
-                inside_point_2: bool = bounding_box.contains_point(point_2)
-
-                if inside_point_1 and not inside_point_2:
-                    int_type = IntersectionType.EXIT
-                elif not inside_point_1 and inside_point_2:
-                    int_type = IntersectionType.ENTRY
-                else:
-                    # Both inside or both outside. This can happen when
-                    # segment touches edge exactly.
-                    continue
-
-                intersections.append(
-                    BoundingBoxIntersection(
-                        coordinates=intersection,
-                        edge=edge,
-                        type_=int_type,
-                        coastline_index=boundary_index,
-                        segment_index=index,
-                    )
-                )
-
     return intersections
 
 
