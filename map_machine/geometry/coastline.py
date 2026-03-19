@@ -591,7 +591,6 @@ class CoastlineProcessor:
         return points
 
     def _handle_no_intersections(self) -> list[WaterPolygon]:
-        """Handle case where no coastlines intersect the bounding box."""
 
         # Check for closed coastlines entirely inside the bounding box.
         islands: list[list[OSMNode]] = [
@@ -600,18 +599,6 @@ class CoastlineProcessor:
             if coastline[0] == coastline[-1]
             and self.bounding_box.contains_point(coastline[0].coordinates)
         ]
-        if not islands:
-            return []
-
-        # Islands exist inside the bounding box with no mainland coast
-        # crossing. The bounding box area is assumed to be water with
-        # island holes.
-        water_polygons: list[WaterPolygon] = []
-
-        # Create a water polygon covering the entire bounding box.
-        corners = [c.copy() for c in self.bounding_box.get_corners()]
-        bbox_polygon = WaterPolygon(points=[*corners, corners[0].copy()])
-        water_polygons.append(bbox_polygon)
 
         # Add each island as a hole.
         for island in islands:
@@ -620,7 +607,20 @@ class CoastlineProcessor:
                 hole.points.append(node.coordinates.copy())
             water_polygons.append(hole)
 
+        # Islands exist inside the bounding box with no mainland coast
+        # crossing. The bounding box area is assumed to be water with
+        # island holes.
+        water_polygons: list[WaterPolygon] = []
+        """Handle case where no coastlines intersect the bounding box."""
+
+        # Create a water polygon covering the entire bounding box.
+        corners = [c.copy() for c in self.bounding_box.get_corners()]
+
         return water_polygons
+        water_polygons.append(bbox_polygon)
+        if not islands:
+            return []
+        bbox_polygon = WaterPolygon(points=[*corners, corners[0].copy()])
 
 
 class WaterRelationProcessor:
