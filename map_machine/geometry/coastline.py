@@ -101,14 +101,6 @@ def _glue_coastlines(coastlines: list[list[OSMNode]]) -> list[list[OSMNode]]:
     result: list[list[OSMNode]] = []
     to_process: list[list[OSMNode]] = []
 
-    for coastline in coastlines:
-        if len(coastline) < 2:
-            continue
-        if coastline[0] == coastline[-1]:
-            result.append(coastline)
-        else:
-            to_process.append(coastline)
-
     while to_process:
         current: list[OSMNode] = to_process.pop(0)
         glued: bool = False
