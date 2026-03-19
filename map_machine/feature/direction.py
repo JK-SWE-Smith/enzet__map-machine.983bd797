@@ -171,8 +171,6 @@ class DirectionSet:
         ]
         if all(result):
             return True
-        if result == [False] * len(result):
-            return False
         return None
 
 
