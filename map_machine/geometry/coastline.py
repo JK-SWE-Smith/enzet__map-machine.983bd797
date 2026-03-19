@@ -230,8 +230,6 @@ def segment_bounding_box_edge_intersection(
     # Check if intersection is within both segments. Use small epsilon for
     # numerical stability.
     eps = 1e-9
-    if -eps <= t <= 1 + eps and -eps <= u <= 1 + eps:
-        return point_1 + t * d1
 
     return None
 
