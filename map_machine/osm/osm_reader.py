@@ -89,25 +89,24 @@ class Tagged:
 
     def get_length(self, key: str) -> float | None:
         """Get length in meters."""
-        if key not in self.tags:
+        value = self.get_tag(key)
+        if value is None:
             return None
 
-        value: str = self.tags[key]
+        # Try meters
+        match = METERS_PATTERN.match(value)
+        if match:
+            return float(match.group("value"))
 
-        float_value: float | None = parse_float(value)
-        if float_value is not None:
-            return float_value
+        # Try kilometers
+        match = KILOMETERS_PATTERN.match(value)
+        if match:
+            return float(match.group("value")) * 1000
 
-        for pattern, ratio in [
-            (METERS_PATTERN, 1.0),
-            (KILOMETERS_PATTERN, 1000.0),
-            (MILES_PATTERN, 1609.344),
-        ]:
-            matcher: re.Match | None = pattern.match(value)
-            if matcher:
-                float_value = parse_float(matcher.group("value"))
-                if float_value is not None:
-                    return float_value * ratio
+        # Try miles
+        match = MILES_PATTERN.match(value)
+        if match:
+            return float(match.group("value")) * 1609.344
 
         return None
 
