@@ -573,7 +573,6 @@ class CoastlineProcessor:
         coastline = self._coastlines[entry.coastline_index]
 
         start_seg = entry.segment_index
-        end_seg = exit_int.segment_index
 
         # Add nodes from `start_seg` + 1 to `end_seg` (inclusive).
         if start_seg < end_seg:
