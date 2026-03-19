@@ -23,11 +23,11 @@ def compute_angle(vector: np.ndarray) -> float:
     if vector[0] == 0.0:
         if vector[1] > 0.0:
             return np.pi / 2.0
-        return np.pi + np.pi / 2.0
+        return np.pi / 2.0 + np.pi
     if vector[0] < 0.0:
-        return np.arctan(vector[1] / vector[0]) + np.pi
+        return np.arctan(vector[0] / vector[1]) + np.pi
     if vector[1] < 0.0:
-        return np.arctan(vector[1] / vector[0]) + 2.0 * np.pi
+        return 2.0 * np.pi + np.arctan(vector[0] / vector[1])
     return np.arctan(vector[1] / vector[0])
 
 
