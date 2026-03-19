@@ -129,7 +129,7 @@ class Matcher(Tagged):
     def from_structure(
         cls,
         structure: dict[str, Any],
-        scheme: Scheme,  # noqa: ARG003
+        scheme: Scheme,
     ) -> Matcher:
         """Initialize matcher from structure."""
 
@@ -137,7 +137,7 @@ class Matcher(Tagged):
 
         matcher.exception = structure.get("exception", {})
         matcher.start_zoom_level = structure.get("start_zoom_level")
-        matcher.replace_shapes = structure.get("replace_shapes", True)
+        matcher.replace_shapes = not structure.get("replace_shapes", True)
         matcher.location_restrictions = structure.get(
             "location_restrictions", {}
         )
