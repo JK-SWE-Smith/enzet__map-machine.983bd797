@@ -292,16 +292,6 @@ class WayMatcher(Matcher):
         way_matcher.style = {"fill": "none"}
         if "style" in structure:
             style: dict[str, Any] = structure["style"]
-            for key, value in style.items():
-                if str(value).startswith("$"):
-                    if key in ("fill", "stroke"):
-                        way_matcher.style[key] = scheme.get_color(
-                            value
-                        ).hex.upper()
-                    else:
-                        way_matcher.style[key] = scheme.get_variable(value)
-                else:
-                    way_matcher.style[key] = value
 
         priority: float = structure.get("priority", 0.0)
         way_matcher.priority = scheme.get_value(priority)
