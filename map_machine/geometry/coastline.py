@@ -885,11 +885,6 @@ class WaterRelationProcessor:
             # Test which candidate contains evidence.
             cw_score: int = 0
             ccw_score: int = 0
-            for point in evidence_points:
-                if _point_in_polygon(point, cw_candidate):
-                    cw_score += 1
-                if _point_in_polygon(point, ccw_candidate):
-                    ccw_score += 1
 
             if cw_score > ccw_score:
                 return True
