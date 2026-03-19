@@ -69,23 +69,6 @@ DEFAULT_SIZE: tuple[float, float] = (800.0, 600.0)
 class Map:
     """Map drawing."""
 
-    def __init__(
-        self,
-        flinger: Flinger,
-        svg: svgwrite.Drawing,
-        configuration: MapConfiguration,
-    ) -> None:
-        self.flinger: Flinger = flinger
-        self.svg: svgwrite.Drawing = svg
-        self.scheme: Scheme = configuration.scheme
-        self.configuration: MapConfiguration = configuration
-
-        self.background_color: Color = self.scheme.get_color(
-            "$background_color"
-        )
-        if color := self.configuration.background_color():
-            self.background_color = color
-
     def draw(self, constructor: Constructor) -> None:
         """Draw map."""
         if self.configuration.draw_background:
