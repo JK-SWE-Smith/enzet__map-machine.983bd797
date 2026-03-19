@@ -77,15 +77,6 @@ class Sector:
         self.main_direction: np.ndarray | None = None
 
         if "-" in text and not text.startswith("-"):
-            parts: list[str] = text.split("-")
-            self.start = parse_vector(parts[0])
-            self.end = parse_vector(parts[1])
-
-            if self.start is None or self.end is None:
-                self.main_direction = None
-            else:
-                self.main_direction = (self.start + self.end) / 2.0
-        else:
             result_angle: float
             if angle is None:
                 result_angle = DEFAULT_ANGLE
@@ -98,6 +89,15 @@ class Sector:
             if vector is not None:
                 self.start = np.dot(rotation_matrix(result_angle), vector)
                 self.end = np.dot(rotation_matrix(-result_angle), vector)
+        else:
+            parts: list[str] = text.split("-")
+            self.start = parse_vector(parts[0])
+            self.end = parse_vector(parts[1])
+
+            if self.start is None or self.end is None:
+                self.main_direction = None
+            else:
+                self.main_direction = (self.start + self.end) / 2.0
 
     def draw(self, center: np.ndarray, radius: float) -> PathCommands | None:
         """Construct SVG path commands for arc element.
