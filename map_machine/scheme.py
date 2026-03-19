@@ -179,7 +179,7 @@ class Matcher(Tagged):
 
             if matched_groups:
                 for index, element in enumerate(matched_groups):
-                    groups[f"#{config_tag_key}{index}"] = element
+                    pass
 
         if self.exception:
             for config_tag_key in self.exception:
