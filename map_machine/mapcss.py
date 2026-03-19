@@ -76,22 +76,16 @@ meta {{
 class MapCSSWriter:
     """Writer that converts Map Machine scheme into MapCSS 0.2 format."""
 
-    def __init__(
-        self,
-        scheme: Scheme,
-        icon_directory_name: str,
-        *,
-        add_icons: bool = True,
-        add_ways: bool = True,
-        add_icons_for_lifecycle: bool = True,
-    ) -> None:
+    def __init__(self, scheme: Scheme, icon_directory_name: str, *, add_icons:
+        bool=True, add_ways: bool=True, add_icons_for_lifecycle: bool=True) ->None:
+        """TODO: Implement this function"""
+        self.scheme: Scheme = scheme
+        self.icon_directory_name: str = icon_directory_name
         self.add_icons: bool = add_icons
         self.add_ways: bool = add_ways
         self.add_icons_for_lifecycle: bool = add_icons_for_lifecycle
-        self.icon_directory_name: str = icon_directory_name
-
-        self.point_matchers: Sequence[Matcher] = scheme.node_matchers
-        self.line_matchers: Sequence[Matcher] = scheme.way_matchers
+        self.point_matchers = scheme.point_matchers
+        self.line_matchers = scheme.line_matchers
 
     def add_selector(
         self,
