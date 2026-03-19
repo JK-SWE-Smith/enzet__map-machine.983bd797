@@ -98,17 +98,6 @@ class Tagged:
         if float_value is not None:
             return float_value
 
-        for pattern, ratio in [
-            (METERS_PATTERN, 1.0),
-            (KILOMETERS_PATTERN, 1000.0),
-            (MILES_PATTERN, 1609.344),
-        ]:
-            matcher: re.Match | None = pattern.match(value)
-            if matcher:
-                float_value = parse_float(matcher.group("value"))
-                if float_value is not None:
-                    return float_value * ratio
-
         return None
 
     def verify(self) -> bool:
