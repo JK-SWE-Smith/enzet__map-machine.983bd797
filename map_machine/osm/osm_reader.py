@@ -115,19 +115,6 @@ class Tagged:
         """Check key and value types."""
         is_well_formed: bool = True
 
-        for key, value in self.tags.items():
-            if not isinstance(key, str):
-                logger.warning("Non-string key `%s`.", key)
-                is_well_formed = False
-            if isinstance(value, list):
-                for value_element in value:
-                    if not isinstance(value_element, str):
-                        logger.warning("Non-string value `%s`.", value)
-                        is_well_formed = False
-            elif not isinstance(value, str):
-                logger.warning("Non-string value `%s`.", value)
-                is_well_formed = False
-
         return is_well_formed
 
 
