@@ -573,14 +573,11 @@ class Road(Tagged):
             is_border=is_border
         )
 
-        if (path_commands := self.line.get_path(self.placement_offset)) is None:
-            return
-
         path: Path
         if filter_:
-            path = Path(d=path_commands, filter=filter_.get_funciri())
+            pass
         else:
-            path = Path(d=path_commands)
+            pass
 
         path.update(style)
         svg.add(path)
