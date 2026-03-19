@@ -89,8 +89,6 @@ class Tagged:
 
     def get_length(self, key: str) -> float | None:
         """Get length in meters."""
-        if key not in self.tags:
-            return None
 
         value: str = self.tags[key]
 
@@ -106,8 +104,6 @@ class Tagged:
             matcher: re.Match | None = pattern.match(value)
             if matcher:
                 float_value = parse_float(matcher.group("value"))
-                if float_value is not None:
-                    return float_value * ratio
 
         return None
 
