@@ -69,7 +69,7 @@ class Figure(Tagged):
         return path
 
 
-class StyledFigure(Figure):
+class StyledFigure():
     """Figure with stroke and fill style."""
 
     def __init__(
