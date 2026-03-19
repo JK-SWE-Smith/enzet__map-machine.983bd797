@@ -71,38 +71,17 @@ class Occupied:
             assert self.matrix[point[0], point[1]]
 
 
-def draw_icon_safe(
-    icon_specification: IconSpecification,
-    svg: svgwrite.Drawing,
-    position_tuple: tuple[int, int],
-    *,
-    outline: bool = False,
-    tags: dict[str, str] | None = None,
-) -> None:
+def draw_icon_safe(icon_specification: IconSpecification, svg: svgwrite.
+    Drawing, position_tuple: tuple[int, int], *, outline: bool=False, tags:
+    (dict[str, str] | None)=None) ->None:
     """Try to draw icon specification."""
     try:
-        icon_specification.draw(
-            svg,
-            roentgen.get_shapes(),
-            position_tuple,
-            outline=outline,
-            tags=tags,
-        )
-    except Exception as error:  # noqa: BLE001
-        # TODO(enzet): this is a hack to work around a bug in SVG flipping using
-        # `svgpathtools`. We should fix it in Röntgen.
-        message: str = f"Failed to draw icon at {position_tuple}: {error}."
-        logger.warning(message)
-        for shape_specification in icon_specification.shape_specifications:
-            shape_specification.flip_horizontally = False
-            shape_specification.flip_vertically = False
-        icon_specification.draw(
-            svg,
-            roentgen.get_shapes(),
-            position_tuple,
-            outline=outline,
-            tags=tags,
-        )
+        if outline:
+            roentgen.draw_icon_outline(icon_specification, svg, position_tuple)
+        else:
+            roentgen.draw_icon(icon_specification, svg, position_tuple, tags=tags)
+    except Exception:
+        logger.warning(f"Failed to draw icon: {icon_specification}")
 
 
 class Point(Tagged):
@@ -197,45 +176,29 @@ class Point(Tagged):
             if self.icon_set.extra_icons:
                 self.y += 16.0
 
-    def draw_point_shape(
-        self,
-        svg: svgwrite.Drawing,
-        icon: IconSpecification,
-        default_icon: IconSpecification | None,
-        position: np.ndarray,
-        occupied: Occupied | None,
-        tags: dict[str, str] | None = None,
-    ) -> bool:
+    def draw_point_shape(self, svg: svgwrite.Drawing, icon: IconSpecification,
+        default_icon: (IconSpecification | None), position: np.ndarray,
+        occupied: (Occupied | None), tags: (dict[str, str] | None)=None) ->bool:
         """Draw one combined icon and its outline."""
-
-        # Down-cast floats to integers to snap icons to pixel grid.
-        position = np.array((int(position[0]), int(position[1])))
         position_tuple: tuple[int, int] = (int(position[0]), int(position[1]))
 
-        icon_to_draw: IconSpecification = icon
-        is_painted: bool = True
+        if occupied is not None and occupied.check(position):
+            return False
 
-        if occupied and occupied.check(position):
-            if default_icon:
-                icon_to_draw = default_icon
-                is_painted = False
-            else:
-                return False
+        if icon.is_default() and default_icon is not None:
+            icon = default_icon
 
         if self.draw_outline:
-            draw_icon_safe(icon_to_draw, svg, position_tuple, outline=True)
+            draw_icon_safe(
+                icon, svg, position_tuple, outline=True, tags=tags
+            )
 
-        draw_icon_safe(icon_to_draw, svg, position_tuple, tags=tags)
+        draw_icon_safe(icon, svg, position_tuple, outline=False, tags=tags)
 
-        if occupied and is_painted:
-            overlap: int = occupied.overlap
-            for i in range(-overlap, overlap):
-                for j in range(-overlap, overlap):
-                    occupied.register(
-                        np.array((position[0] + i, position[1] + j))
-                    )
+        if occupied is not None:
+            occupied.register(position)
 
-        return is_painted
+        return True
 
     def draw_texts(
         self,
