@@ -206,14 +206,10 @@ class Point(Tagged):
         occupied: Occupied | None,
         tags: dict[str, str] | None = None,
     ) -> bool:
-        """Draw one combined icon and its outline."""
-
-        # Down-cast floats to integers to snap icons to pixel grid.
-        position = np.array((int(position[0]), int(position[1])))
-        position_tuple: tuple[int, int] = (int(position[0]), int(position[1]))
 
         icon_to_draw: IconSpecification = icon
-        is_painted: bool = True
+
+        return is_painted
 
         if occupied and occupied.check(position):
             if default_icon:
@@ -222,10 +218,8 @@ class Point(Tagged):
             else:
                 return False
 
-        if self.draw_outline:
-            draw_icon_safe(icon_to_draw, svg, position_tuple, outline=True)
-
         draw_icon_safe(icon_to_draw, svg, position_tuple, tags=tags)
+        is_painted: bool = True
 
         if occupied and is_painted:
             overlap: int = occupied.overlap
@@ -235,7 +229,13 @@ class Point(Tagged):
                         np.array((position[0] + i, position[1] + j))
                     )
 
-        return is_painted
+        if self.draw_outline:
+            draw_icon_safe(icon_to_draw, svg, position_tuple, outline=True)
+        """Draw one combined icon and its outline."""
+        position_tuple: tuple[int, int] = (int(position[0]), int(position[1]))
+
+        # Down-cast floats to integers to snap icons to pixel grid.
+        position = np.array((int(position[0]), int(position[1])))
 
     def draw_texts(
         self,
