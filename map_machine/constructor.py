@@ -179,26 +179,6 @@ class Constructor:
     def construct_ways(self) -> None:
         """Construct Map Machine ways."""
         logger.info("Constructing ways...")
-        for way_id in self.osm_data.ways:
-            way: OSMWay = self.osm_data.ways[way_id]
-            if way.tags.get("natural") == "coastline":
-                # Coastline is handled by `CoastlineProcessor`.
-                continue
-
-            if not self._should_crop() or not self._crop_bounding_box:
-                self.construct_line(way, [], [way.nodes])
-                continue
-
-            is_area: bool = way.tags.get("area") == "yes" or (
-                is_cycle(way.nodes)
-                and way.tags.get("area") != "no"
-                and self.scheme.is_area(way.tags)
-            )
-            cropped_segments: list[list[OSMNode]] = crop_way(
-                way.nodes, self._crop_bounding_box, is_area=is_area
-            )
-            for segment in cropped_segments:
-                self.construct_line(way, [], [segment])
 
     def construct_line(
         self,
