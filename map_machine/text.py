@@ -209,14 +209,4 @@ class TextConstructor:
         if "height" in tags:
             texts.append(self.label(f"↕ {tags['height']} m"))
             processed.add("height")
-
-        for tag in tags:
-            if self.scheme.is_writable(tag, tags[tag]) and tag not in processed:
-                texts.append(
-                    Label(
-                        tags[tag],
-                        self.default_color,
-                        self.default_out_color,
-                    )
-                )
         return texts
