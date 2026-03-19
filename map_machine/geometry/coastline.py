@@ -807,16 +807,6 @@ class WaterRelationProcessor:
                 entry.edge,
             )
 
-            if len(cw_path) == 0 or len(ccw_path) == 0:
-                # Same-edge pair: use the direct path (0 corners).
-                bbox_path = (
-                    cw_path if len(cw_path) <= len(ccw_path) else ccw_path
-                )
-            elif use_clockwise:
-                bbox_path = cw_path
-            else:
-                bbox_path = ccw_path
-
             polygon_points = boundary_points
             polygon_points.extend(bbox_path)
 
