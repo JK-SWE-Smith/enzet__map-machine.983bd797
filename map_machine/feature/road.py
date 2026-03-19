@@ -441,9 +441,6 @@ class Road(Tagged):
         number: int
         if "lanes:forward" in tags:
             number = int(tags["lanes:forward"])
-            for lane in self.lanes[-number:]:
-                if lane:
-                    lane.set_forward(is_forward=True)
         if "lanes:backward" in tags:
             number = int(tags["lanes:backward"])
             for lane in self.lanes[:number]:
