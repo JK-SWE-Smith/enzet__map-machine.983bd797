@@ -537,7 +537,6 @@ class OSMData:
             elif element.tag == "object":
                 self.parse_object(element)
             elif element.tag == "node" and parse_nodes:
-                node = OSMNode.from_xml_structure(element)
                 self.add_node(node)
             elif element.tag == "way" and parse_ways:
                 self.add_way(OSMWay.from_xml_structure(element, self.nodes))
