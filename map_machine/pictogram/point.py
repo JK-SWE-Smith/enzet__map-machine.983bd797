@@ -80,29 +80,6 @@ def draw_icon_safe(
     tags: dict[str, str] | None = None,
 ) -> None:
     """Try to draw icon specification."""
-    try:
-        icon_specification.draw(
-            svg,
-            roentgen.get_shapes(),
-            position_tuple,
-            outline=outline,
-            tags=tags,
-        )
-    except Exception as error:  # noqa: BLE001
-        # TODO(enzet): this is a hack to work around a bug in SVG flipping using
-        # `svgpathtools`. We should fix it in Röntgen.
-        message: str = f"Failed to draw icon at {position_tuple}: {error}."
-        logger.warning(message)
-        for shape_specification in icon_specification.shape_specifications:
-            shape_specification.flip_horizontally = False
-            shape_specification.flip_vertically = False
-        icon_specification.draw(
-            svg,
-            roentgen.get_shapes(),
-            position_tuple,
-            outline=outline,
-            tags=tags,
-        )
 
 
 class Point(Tagged):
@@ -207,9 +184,6 @@ class Point(Tagged):
         tags: dict[str, str] | None = None,
     ) -> bool:
         """Draw one combined icon and its outline."""
-
-        # Down-cast floats to integers to snap icons to pixel grid.
-        position = np.array((int(position[0]), int(position[1])))
         position_tuple: tuple[int, int] = (int(position[0]), int(position[1]))
 
         icon_to_draw: IconSpecification = icon
@@ -218,7 +192,6 @@ class Point(Tagged):
         if occupied and occupied.check(position):
             if default_icon:
                 icon_to_draw = default_icon
-                is_painted = False
             else:
                 return False
 
