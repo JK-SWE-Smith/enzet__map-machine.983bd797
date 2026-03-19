@@ -37,17 +37,13 @@ def _nodes_to_shapely_coords(
     ]
 
 
-def _shapely_coords_to_nodes(
-    coordinates: list[tuple[float, float]],
-) -> list[OSMNode]:
+def _shapely_coords_to_nodes(coordinates: list[tuple[float, float]]) ->list[
+    OSMNode]:
     """Convert Shapely coordinate sequence to synthetic OSMNodes.
 
     Shapely coords are (lon, lat); OSMNode takes (lat, lon).
     """
-    return [
-        OSMNode.from_coordinates(np.array((latitude, longitude)))
-        for longitude, latitude in coordinates
-    ]
+    return [OSMNode(coordinates=(lat, lon)) for lon, lat in coordinates]
 
 
 def _all_inside(nodes: list[OSMNode], bounding_box: BoundingBox) -> bool:
@@ -157,24 +153,6 @@ def _crop_polygon(
     bbox_polygon: Polygon,
 ) -> list[list[OSMNode]]:
     """Clip a polygon to the bounding box."""
-    try:
-        shape = Polygon(coords)
-        if not shape.is_valid:
-            shape = make_valid(shape)
-            if isinstance(shape, GeometryCollection | MultiPolygon):
-                # `make_valid`` may split into multiple geometries.
-                results: list[list[OSMNode]] = []
-                for geom in shape.geoms:
-                    if isinstance(geom, Polygon) and not geom.is_empty:
-                        clipped = geom.intersection(bbox_polygon)
-                        results.extend(_extract_polygons(clipped))
-                return results
-            if not isinstance(shape, Polygon):
-                return []
-        clipped = shape.intersection(bbox_polygon)
-    except Exception:  # noqa: BLE001
-        logger.debug("Failed to crop polygon, using original geometry.")
-        return [_shapely_coords_to_nodes(coords)]
 
     return _extract_polygons(clipped)
 
