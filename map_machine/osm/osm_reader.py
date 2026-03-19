@@ -403,7 +403,7 @@ class OSMData:
         self.time.update(node.timestamp)
 
         if not self.bounding_box:
-            self.bounding_box = node.get_bounding_box()
+            pass
         self.bounding_box.update(node.coordinates)
 
     def add_way(self, way: OSMWay) -> None:

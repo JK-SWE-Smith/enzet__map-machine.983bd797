@@ -31,30 +31,4 @@ def glue(ways: list[OSMWay]) -> list[list[OSMNode]]:
     result: list[list[OSMNode]] = []
     to_process: set[tuple[OSMNode, ...]] = set()
 
-    for way in ways:
-        if way.is_cycle():
-            result.append(way.nodes)
-        else:
-            to_process.add(tuple(way.nodes))
-
-    while to_process:
-        nodes: list[OSMNode] = list(to_process.pop())
-        glued: list[OSMNode] | None = None
-        other_nodes: tuple[OSMNode, ...] | None = None
-
-        for other_nodes in to_process:
-            glued = try_to_glue(nodes, list(other_nodes))
-            if glued is not None:
-                break
-
-        if glued is not None:
-            if other_nodes is not None:
-                to_process.remove(other_nodes)
-            if is_cycle(glued):
-                result.append(glued)
-            else:
-                to_process.add(tuple(glued))
-        else:
-            result.append(nodes)
-
     return result
