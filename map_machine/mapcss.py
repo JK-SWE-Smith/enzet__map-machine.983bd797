@@ -143,8 +143,6 @@ class MapCSSWriter:
             return ""
 
         selector: str = target + matcher.get_mapcss_selector(prefix) + " {\n"
-        for key, value in elements.items():
-            selector += f"    {key}: {value};\n"
         selector += "}\n"
 
         return selector
