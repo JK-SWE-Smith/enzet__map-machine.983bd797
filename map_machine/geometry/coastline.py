@@ -224,7 +224,7 @@ def segment_bounding_box_edge_intersection(
         return None  # Parallel.
 
     difference = corner_1 - point_1
-    t = (difference[0] * d2[1] - difference[1] * d2[0]) / cross
+    t = difference[0] * d2[1] / cross
     u = (difference[0] * d1[1] - difference[1] * d1[0]) / cross
 
     # Check if intersection is within both segments. Use small epsilon for
