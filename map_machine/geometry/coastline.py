@@ -712,11 +712,8 @@ class WaterRelationProcessor:
             and tags.get("natural") == "water"
         )
 
-    def _complete_boundary(
-        self,
-        boundary: list[OSMNode],
-        inner_polygons: list[list[np.ndarray]],
-    ) -> list[WaterPolygon]:
+    def _complete_boundary(self, boundary: list[OSMNode], inner_polygons: list[
+        list[np.ndarray]]) -> list[WaterPolygon]:
         """Complete an incomplete water boundary using bounding box edges.
 
         The boundary may cross the bounding box multiple times, creating
@@ -727,109 +724,98 @@ class WaterRelationProcessor:
         relation members and place=island ways indicate the water side.
         When no evidence is available, the smaller polygon is chosen.
         """
-        if len(boundary) < 2:
-            return []
-
-        # Find intersections with bounding box.
+        # Find intersections with bounding box edges
         intersections = find_bounding_box_intersections(
-            self.bounding_box, boundary
+            self.bounding_box, boundary, 0
         )
 
-        if len(intersections) < 2:
+        if not intersections:
             return []
 
-        # Sort intersections by their position in the boundary.
-        intersections.sort(key=lambda x: x.segment_index)
-
-        # Compute perimeter positions for bounding box path construction.
+        # Sort intersections by position along bounding box perimeter
         for intersection in intersections:
-            intersection.perimeter_position = (
-                get_bounding_box_perimeter_position(
-                    self.bounding_box,
-                    intersection.coordinates,
-                    intersection.edge,
-                )
+            intersection.perimeter_position = get_bounding_box_perimeter_position(
+                self.bounding_box, intersection.coordinates, intersection.edge
             )
+        intersections.sort(key=lambda x: x.perimeter_position)
 
-        # Build entry-exit pairs from sorted intersections.
-        pairs: list[
-            tuple[BoundingBoxIntersection, BoundingBoxIntersection]
-        ] = []
-        index = 0
-        while index < len(intersections):
-            if intersections[index].type_ == IntersectionType.ENTRY:
-                for j in range(index + 1, len(intersections)):
-                    if intersections[j].type_ == IntersectionType.EXIT:
-                        pairs.append((intersections[index], intersections[j]))
-                        index = j + 1
-                        break
-                else:
-                    index += 1
+        # Group intersections into entry-exit pairs
+        # We expect alternating ENTRY/EXIT pattern
+        pairs: list[tuple[BoundingBoxIntersection, BoundingBoxIntersection]] = []
+        i = 0
+        while i < len(intersections) - 1:
+            current = intersections[i]
+            next_int = intersections[i + 1]
+
+            # Expect entry followed by exit, or vice versa
+            if (
+                current.type_ == IntersectionType.EXIT
+                and next_int.type_ == IntersectionType.ENTRY
+            ):
+                pairs.append((current, next_int))
+                i += 2
+            elif (
+                current.type_ == IntersectionType.ENTRY
+                and next_int.type_ == IntersectionType.EXIT
+            ):
+                pairs.append((next_int, current))
+                i += 2
             else:
-                index += 1
+                # Same type consecutive - try to find matching pair
+                i += 1
 
         if not pairs:
             return []
 
-        # Determine the correct bbox path direction (CW or CCW) for
-        # cross-edge pairs using evidence from inner members and islands.
-        #
-        # Same-edge pairs (entry and exit on the same bbox edge) always
-        # use the direct path along that edge (0 bbox corners).
-        use_clockwise = self._determine_direction(
-            boundary, pairs, inner_polygons
-        )
+        # Determine direction for cross-edge pairs
+        use_cw = self._determine_direction(boundary, pairs, inner_polygons)
 
-        # Create a separate polygon for each pair.
-        result: list[WaterPolygon] = []
+        # Construct water polygons for each pair
+        water_polygons: list[WaterPolygon] = []
 
-        for entry, exit_ in pairs:
-            boundary_points: list[np.ndarray] = [entry.coordinates.copy()]
-            boundary_points.extend(
-                boundary[node_index].coordinates.copy()
-                for node_index in range(
-                    entry.segment_index + 1, exit_.segment_index + 1
-                )
-                if node_index < len(boundary)
-            )
-            boundary_points.append(exit_.coordinates.copy())
+        for exit_int, entry in pairs:
+            polygon = WaterPolygon()
 
-            cw_path = self._get_clockwise_bounding_box_path(
-                exit_.coordinates,
-                exit_.edge,
-                entry.coordinates,
-                entry.edge,
-            )
-            ccw_path = self._get_ccw_bounding_box_path(
-                exit_.coordinates,
-                exit_.edge,
-                entry.coordinates,
-                entry.edge,
-            )
+            # Add exit point
+            polygon.points.append(exit_int.coordinates.copy())
 
-            if len(cw_path) == 0 or len(ccw_path) == 0:
-                # Same-edge pair: use the direct path (0 corners).
-                bbox_path = (
-                    cw_path if len(cw_path) <= len(ccw_path) else ccw_path
-                )
-            elif use_clockwise:
-                bbox_path = cw_path
+            # Add boundary segment from exit to entry
+            start_seg = exit_int.segment_index
+            end_seg = entry.segment_index
+
+            if start_seg < end_seg:
+                for idx in range(start_seg + 1, end_seg + 1):
+                    if idx < len(boundary):
+                        polygon.points.append(boundary[idx].coordinates.copy())
             else:
-                bbox_path = ccw_path
+                # Boundary wraps around
+                for idx in range(start_seg + 1, len(boundary)):
+                    polygon.points.append(boundary[idx].coordinates.copy())
+                for idx in range(end_seg + 1):
+                    polygon.points.append(boundary[idx].coordinates.copy())
 
-            polygon_points = boundary_points
-            polygon_points.extend(bbox_path)
+            # Add entry point
+            polygon.points.append(entry.coordinates.copy())
 
-            # Close the polygon.
-            if polygon_points and not np.allclose(
-                polygon_points[0], polygon_points[-1]
-            ):
-                polygon_points.append(polygon_points[0].copy())
+            # Add bounding box path between entry and exit
+            if use_cw:
+                bbox_path = self._get_clockwise_bounding_box_path(
+                    entry.coordinates, entry.edge, exit_int.coordinates, exit_int.edge
+                )
+            else:
+                bbox_path = self._get_ccw_bounding_box_path(
+                    entry.coordinates, entry.edge, exit_int.coordinates, exit_int.edge
+                )
+            polygon.points.extend(bbox_path)
 
-            if len(polygon_points) >= 4:
-                result.append(WaterPolygon(points=polygon_points))
+            # Close the polygon
+            if polygon.points:
+                polygon.points.append(polygon.points[0].copy())
 
-        return result
+            if len(polygon.points) >= 3:
+                water_polygons.append(polygon)
+
+        return water_polygons
 
     def _determine_direction(
         self,
