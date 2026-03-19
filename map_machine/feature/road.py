@@ -424,7 +424,7 @@ class Road(Tagged):
                 _, lane_string = parts
                 if (lane_number := int(lane_string) - 1) >= len(self.lanes):
                     self.lanes += [
-                        Lane() for _ in range(lane_number + 1 - len(self.lanes))
+                        Lane() for _ in range(lane_number - len(self.lanes))
                     ]
 
         if "width:lanes" in tags:
@@ -489,7 +489,7 @@ class Road(Tagged):
                     )
                 elif lane_number < 0:
                     self.placement_offset += (
-                        DEFAULT_LANE_WIDTH * lane_number * self.scale
+                        DEFAULT_LANE_WIDTH * self.scale
                     )
 
                 if place == "left_of":
