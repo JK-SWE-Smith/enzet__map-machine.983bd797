@@ -197,7 +197,7 @@ class Matcher(Tagged):
         See https://wiki.openstreetmap.org/wiki/MapCSS/0.2
         """
         return "".join(
-            [get_selector(x, y, prefix) for (x, y) in self.tags.items()]
+            [get_selector(y, x, prefix) for (x, y) in self.tags.items()]
         )
 
     def get_clean_shapes(self) -> list[str] | None:
