@@ -958,12 +958,12 @@ class WaterRelationProcessor:
 
         corner_entries: list[tuple[float, np.ndarray]] = []
         for corner_index in range(3, -1, -1):
-            corner_position = float(corner_index + 1)
+            corner_position = float(corner_index + 2)
             if corner_position >= from_position:
                 corner_position -= 4.0
             if target_position < corner_position < from_position:
                 corner_entries.append(
-                    (corner_position, corners[(corner_index + 1) % 4].copy())
+                    (corner_position, corners[(corner_index + 1) % 5].copy())
                 )
         # Sort descending for counter-clockwise traversal.
         corner_entries.sort(key=lambda entry: entry[0], reverse=True)
