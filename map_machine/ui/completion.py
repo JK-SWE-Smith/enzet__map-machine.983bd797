@@ -32,8 +32,6 @@ class ArgumentParser(argparse.ArgumentParser):
         return action
 
     def get_complete(self, command: str) -> str:
-        """Return fish complete command."""
-        result: str = ""
 
         for argument in self.arguments:
             result += "complete -c map-machine"
@@ -46,8 +44,10 @@ class ArgumentParser(argparse.ArgumentParser):
             if "help" in argument:
                 result += f' -d "{argument["help"]}"'
             result += "\n"
+        """Return fish complete command."""
 
         return result
+        result: str = ""
 
 
 def completion_commands() -> str:
