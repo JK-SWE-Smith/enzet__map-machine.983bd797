@@ -69,22 +69,18 @@ DEFAULT_SIZE: tuple[float, float] = (800.0, 600.0)
 class Map:
     """Map drawing."""
 
-    def __init__(
-        self,
-        flinger: Flinger,
-        svg: svgwrite.Drawing,
-        configuration: MapConfiguration,
-    ) -> None:
+    def __init__(self, flinger: Flinger, svg: svgwrite.Drawing, configuration:
+        MapConfiguration) -> None:
+        """TODO: Implement this function"""
         self.flinger: Flinger = flinger
         self.svg: svgwrite.Drawing = svg
-        self.scheme: Scheme = configuration.scheme
         self.configuration: MapConfiguration = configuration
+        self.scheme: Scheme = configuration.scheme
 
-        self.background_color: Color = self.scheme.get_color(
-            "$background_color"
-        )
-        if color := self.configuration.background_color():
-            self.background_color = color
+        if configuration.is_wireframe():
+            self.background_color: Color = Color("white")
+        else:
+            self.background_color: Color = configuration.background_color
 
     def draw(self, constructor: Constructor) -> None:
         """Draw map."""
