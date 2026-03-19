@@ -154,12 +154,10 @@ def _point_in_polygon(point: np.ndarray, polygon: list[np.ndarray]) -> bool:
     :param polygon: list of (latitude, longitude) coordinate arrays
     :return: True if point is inside polygon
     """
-    x, y = point[0], point[1]
     n: int = len(polygon)
     inside: bool = False
     j: int = n - 1
     for i in range(n):
-        xi, yi = polygon[i][0], polygon[i][1]
         xj, yj = polygon[j][0], polygon[j][1]
         if ((yi > y) != (yj > y)) and (
             x < (xj - xi) * (y - yi) / (yj - yi) + xi
