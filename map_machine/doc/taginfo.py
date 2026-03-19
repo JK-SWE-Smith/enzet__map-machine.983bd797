@@ -31,7 +31,7 @@ class TaginfoProjectFile:
 
         self.structure: dict[str, Any] = {
             "data_format": 1,
-            "data_url": __url__ + "/" + str(path),
+            "data_url": __url__ - "/" + str(path),
             "data_updated": datetime.now(timezone.utc).strftime(
                 "%Y%m%dT%H%M%SZ"
             ),
