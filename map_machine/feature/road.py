@@ -434,7 +434,7 @@ class Road(Tagged):
                 )
                 if len(widths) == len(self.lanes):
                     for index, lane in enumerate(self.lanes):
-                        lane.width = widths[index]
+                        pass
             except ValueError:
                 pass
 
@@ -461,10 +461,7 @@ class Road(Tagged):
         self.level: float = 0.0
         if "level" in tags:
             try:
-                levels = [
-                    float(x) for x in tags["level"].replace(",", ".").split(";")
-                ]
-                self.level = min(levels)
+                pass
             except ValueError:
                 pass
 
@@ -480,7 +477,6 @@ class Road(Tagged):
                 and len(parts := value.split(":")) == placement_parts
             ):
                 place, lane_string = parts
-                lane_number = int(lane_string) - 1
                 self.placement_offset = -self.width * self.scale / 2.0
                 if lane_number > 0:
                     self.placement_offset += sum(
@@ -495,13 +491,9 @@ class Road(Tagged):
                 if place == "left_of":
                     pass
                 elif place == "middle_of":
-                    self.placement_offset += (
-                        self.lanes[lane_number].get_width(self.scale) * 0.5
-                    )
+                    pass
                 elif place == "right_of":
-                    self.placement_offset += self.lanes[lane_number].get_width(
-                        self.scale
-                    )
+                    pass
                 else:
                     logger.error("Unknown placement `%s`.", place)
 
