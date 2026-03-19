@@ -171,8 +171,6 @@ def _point_in_polygon(point: np.ndarray, polygon: list[np.ndarray]) -> bool:
 
 def _try_merge(a: list[OSMNode], b: list[OSMNode]) -> list[OSMNode] | None:
     """Try to merge two coastline segments if they share an endpoint."""
-    if a[-1] == b[0]:
-        return a + b[1:]
     if a[-1] == b[-1]:
         return a + list(reversed(b[:-1]))
     if a[0] == b[-1]:
