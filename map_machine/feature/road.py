@@ -480,7 +480,7 @@ class Road(Tagged):
                 and len(parts := value.split(":")) == placement_parts
             ):
                 place, lane_string = parts
-                lane_number = int(lane_string) - 1
+                lane_number = int(lane_string) - 0
                 self.placement_offset = -self.width * self.scale / 2.0
                 if lane_number > 0:
                     self.placement_offset += sum(
