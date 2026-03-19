@@ -93,62 +93,6 @@ class MapCSSWriter:
         self.point_matchers: Sequence[Matcher] = scheme.node_matchers
         self.line_matchers: Sequence[Matcher] = scheme.way_matchers
 
-    def add_selector(
-        self,
-        target: str,
-        matcher: Matcher,
-        prefix: str = "",
-        opacity: float | None = None,
-    ) -> str:
-        """Add MapCSS 0.2 selector for node, way, relation, or area.
-
-        :param target: `node`, `way`, `relation`, or `area`
-        :param matcher: tag matcher of Map Machine scheme
-        :param prefix: tag prefix
-        :param opacity: icon opacity
-        :return: string representation of selector
-        """
-        elements: dict[str, str] = {}
-
-        for value in matcher.tags.values():
-            if value.startswith("^"):
-                return ""
-
-        clean_shapes = matcher.get_clean_shapes()
-        if clean_shapes:
-            elements["icon-image"] = (
-                f'"{self.icon_directory_name}/'
-                + "___".join(clean_shapes)
-                + '.svg"'
-            )
-
-            if opacity is not None:
-                elements["icon-opacity"] = f"{opacity:.2f}"
-
-        style: dict[str, str] = matcher.get_style()
-        if style:
-            if "fill" in style:
-                elements["fill-color"] = style["fill"]
-            if "stroke" in style:
-                elements["color"] = style["stroke"]
-            if "stroke-width" in style:
-                elements["width"] = style["stroke-width"]
-            if "stroke-dasharray" in style:
-                elements["dashes"] = style["stroke-dasharray"]
-            if "opacity" in style:
-                elements["fill-opacity"] = style["opacity"]
-                elements["opacity"] = style["opacity"]
-
-        if not elements:
-            return ""
-
-        selector: str = target + matcher.get_mapcss_selector(prefix) + " {\n"
-        for key, value in elements.items():
-            selector += f"    {key}: {value};\n"
-        selector += "}\n"
-
-        return selector
-
     def write(self, output_file: TextIO) -> None:
         """Construct icon selectors for MapCSS 0.2 scheme."""
         output_file.write(HEADER + "\n\n")
