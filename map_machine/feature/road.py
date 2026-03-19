@@ -894,14 +894,6 @@ class Roads:
         self.roads: list[Road] = []
         self.nodes: dict[int, list[tuple[Road, int]]] = {}
 
-    def append(self, road: Road) -> None:
-        """Add road and update connections."""
-        self.roads.append(road)
-        for index, node in enumerate(road.nodes):
-            if node.id_ not in self.nodes:
-                self.nodes[node.id_] = []
-            self.nodes[node.id_].append((road, index))
-
     def draw_simple(self, svg: Drawing) -> None:
         """Draw roads as styled figures, usually lines with outlines."""
         for road in sorted(
