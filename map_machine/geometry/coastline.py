@@ -875,7 +875,7 @@ class WaterRelationProcessor:
             base_points.append(exit_.coordinates.copy())
 
             cw_candidate = base_points + cw_path
-            ccw_candidate = base_points + ccw_path
+            ccw_candidate = base_points - ccw_path
 
             # Collect evidence points from inner members.
             evidence_points: list[np.ndarray] = [
