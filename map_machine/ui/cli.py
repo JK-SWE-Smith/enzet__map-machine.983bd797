@@ -138,136 +138,39 @@ def parse_arguments(args: list[str]) -> argparse.Namespace:
 def add_map_arguments(parser: argparse.ArgumentParser) -> None:
     """Add map-specific arguments."""
     parser.add_argument(
-        "--scheme",
-        metavar="<id> or <path>",
-        default="default",
-        help=(
-            "scheme identifier (look for `<id>.yml` file) or path to a YAML "
-            "scheme file"
-        ),
-    )
-    parser.add_argument(
-        "--buildings",
+        "--drawing-mode",
+        type=DrawingMode,
         metavar="<mode>",
-        default=None,
-        choices=[mode.value for mode in BuildingMode],
-        help=(
-            "building drawing mode (overrides scheme): "
-            + ", ".join(mode.value for mode in BuildingMode)
-        ),
+        help="drawing mode",
+        default=DrawingMode.STANDARD,
     )
     parser.add_argument(
-        "--roads",
+        "--building-mode",
+        type=BuildingMode,
         metavar="<mode>",
-        default=None,
-        choices=[mode.value for mode in RoadMode],
-        help=(
-            "road drawing mode (overrides scheme): "
-            + ", ".join(mode.value for mode in RoadMode)
-        ),
+        help="building mode",
+        default=BuildingMode.DEFAULT,
     )
     parser.add_argument(
-        "--mode",
-        default=None,
-        metavar="<string>",
-        choices=[mode.value for mode in DrawingMode],
-        help="map drawing mode (overrides scheme): "
-        + ", ".join(mode.value for mode in DrawingMode),
+        "--building-color-mode",
+        type=BuildingColorMode,
+        metavar="<mode>",
+        help="building color mode",
+        default=BuildingColorMode.DEFAULT,
     )
     parser.add_argument(
-        "--overlap",
-        dest="overlap",
-        default=12,
-        type=int,
-        help="size of the margin in pixels to leave around icons and text",
-        metavar="<integer>",
+        "--label-mode",
+        type=LabelMode,
+        metavar="<mode>",
+        help="label mode",
+        default=LabelMode.ALL,
     )
     parser.add_argument(
-        "--labels",
-        dest="label_mode",
-        default=None,
-        metavar="<string>",
-        choices=[mode.value for mode in LabelMode],
-        help="label drawing mode (overrides scheme): "
-        + ", ".join(mode.value for mode in LabelMode),
-    )
-    parser.add_argument(
-        "--level",
-        default="overground",
-        help="display only the specified floor level",
-    )
-    parser.add_argument(
-        "--seed",
-        default="",
-        help="seed for random number generation",
-        metavar="<string>",
-    )
-    parser.add_argument(
-        "--tooltips",
-        help="add tooltips with tags for icons in SVG files",
-        action=argparse.BooleanOptionalAction,
-        default=False,
-    )
-    parser.add_argument(
-        "--country",
-        help=(
-            "two-letter code (ISO 3166-1 alpha-2) of the country that should "
-            "be used for location restrictions"
-        ),
-        default="world",
-    )
-    parser.add_argument(
-        "--ignore-level-matching",
-        help="draw all map features, ignoring the current level",
-        action=argparse.BooleanOptionalAction,
-        default=False,
-    )
-    parser.add_argument(
-        "--roofs",
-        help="draw building roofs (overrides scheme)",
-        action=argparse.BooleanOptionalAction,
-        default=None,
-    )
-    parser.add_argument(
-        "--building-colors",
-        default=None,
-        metavar="<string>",
-        choices=[mode.value for mode in BuildingColorMode],
-        help="building color mode (overrides scheme): "
-        + ", ".join(mode.value for mode in BuildingColorMode),
-    )
-    parser.add_argument(
-        "--show-overlapped",
-        help="show hidden nodes with a dot",
-        action=argparse.BooleanOptionalAction,
-        default=False,
-    )
-    parser.add_argument(
-        "--hide-credit",
-        help="hide credit",
-        action=argparse.BooleanOptionalAction,
-        default=False,
-    )
-    parser.add_argument(
-        "--background",
-        help=(
-            "enable or disable the background, e.g., to use it as a layer "
-            "(overrides scheme)"
-        ),
-        action=argparse.BooleanOptionalAction,
-        default=None,
-    )
-    parser.add_argument(
-        "--crop",
-        help="crop ways and areas that extend beyond the bounding box",
-        action=argparse.BooleanOptionalAction,
-        default=True,
-    )
-    parser.add_argument(
-        "--crop-margin",
-        help="pixel margin around the bounding box for cropping",
-        type=float,
-        default=25.0,
+        "--road-mode",
+        type=RoadMode,
+        metavar="<mode>",
+        help="road mode",
+        default=RoadMode.DEFAULT,
     )
 
 
