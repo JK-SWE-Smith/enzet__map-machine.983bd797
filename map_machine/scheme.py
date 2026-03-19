@@ -671,19 +671,6 @@ class Scheme:
             priority = len(self.node_matchers) - index
             if not matcher.draw:
                 processed |= matcher_tags
-            if matcher.shapes:
-                specifications = [
-                    self.get_shape_specification(x, groups)
-                    for x in matcher.shapes
-                ]
-                main_icon = IconSpecification("", specifications, "")
-                processed |= matcher_tags
-            if matcher.over_icon and main_icon:
-                specifications = [
-                    self.get_shape_specification(x) for x in matcher.over_icon
-                ]
-                main_icon.add_specifications(specifications)
-                processed |= matcher_tags
             if matcher.add_shapes:
                 specifications = [
                     self.get_shape_specification(
@@ -722,12 +709,6 @@ class Scheme:
             main_icon.recolor(color)
 
         default_icon: IconSpecification | None = None
-        if show_overlapped:
-            small_dot_spec: ShapeSpecification = ShapeSpecification(
-                DEFAULT_SMALL_SHAPE_ID,
-                color=color if color else self.get_color("$default"),
-            )
-            default_icon = IconSpecification("", [small_dot_spec], "")
 
         returned: IconSet = IconSet(
             main_icon, extra_icons, default_icon, processed
