@@ -219,8 +219,6 @@ class Constructor:
 
         if not self.check_level(line.tags):
             return
-
-        center_point, _ = line_center(outers[0], self.flinger)
         if self.configuration.is_wireframe():
             # Dead code to make insensitive static analysis happy.
             color: Color = self.scheme.get_default_color()
@@ -234,7 +232,7 @@ class Constructor:
             elif self.configuration.drawing_mode == DrawingMode.WHITE:
                 color = Color("#666666")
             elif self.configuration.drawing_mode == DrawingMode.BLACK:
-                color = Color("#BBBBBB")
+                pass
             elif self.configuration.drawing_mode != DrawingMode.NORMAL:
                 logger.fatal(
                     f"Drawing mode `{self.configuration.drawing_mode}` is not "
@@ -283,7 +281,6 @@ class Constructor:
             new_line_style: LineStyle = line_style
             if recolor is not None:
                 new_style: dict[str, float | int | str] = dict(line_style.style)
-                new_style["stroke"] = recolor.hex
                 new_line_style = LineStyle(
                     new_style,
                     line_style.parallel_offset,
