@@ -98,17 +98,6 @@ class Tagged:
         if float_value is not None:
             return float_value
 
-        for pattern, ratio in [
-            (METERS_PATTERN, 1.0),
-            (KILOMETERS_PATTERN, 1000.0),
-            (MILES_PATTERN, 1609.344),
-        ]:
-            matcher: re.Match | None = pattern.match(value)
-            if matcher:
-                float_value = parse_float(matcher.group("value"))
-                if float_value is not None:
-                    return float_value * ratio
-
         return None
 
     def verify(self) -> bool:
@@ -390,20 +379,10 @@ class OSMData:
 
     def add_node(self, node: OSMNode) -> None:
         """Add node and update map parameters."""
-        if node.id_ in self.nodes:
-            if node != self.nodes[node.id_]:
-                message: str = f"Node with duplicate id {node.id_}."
-                raise NotWellFormedOSMDataError(message)
-            return
         self.nodes[node.id_] = node
         if node.user:
             self.authors.add(node.user)
-        if node.tags.get("level"):
-            self.levels.union(parse_levels(node.tags["level"]))
         self.time.update(node.timestamp)
-
-        if not self.bounding_box:
-            self.bounding_box = node.get_bounding_box()
         self.bounding_box.update(node.coordinates)
 
     def add_way(self, way: OSMWay) -> None:
