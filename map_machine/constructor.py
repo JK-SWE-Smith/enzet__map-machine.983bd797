@@ -200,137 +200,61 @@ class Constructor:
             for segment in cropped_segments:
                 self.construct_line(way, [], [segment])
 
-    def construct_line(
-        self,
-        line: OSMWay | OSMRelation,
-        inners: list[list[OSMNode]],
-        outers: list[list[OSMNode]],
-    ) -> None:
+    def construct_line(self, line: OSMWay | OSMRelation, inners: list[list[OSMNode]], outers: list[list[OSMNode]]) -> None:
         """Construct way or relation.
 
         :param line: OpenStreetMap way or relation
         :param inners: list of polygons that compose inner boundary
         :param outers: list of polygons that compose outer boundary
         """
-        assert len(outers) >= 1
+        tags: dict[str, str] = line.tags
 
-        if len(outers[0]) == 0:
+        if not self.check_level(tags):
             return
 
-        if not self.check_level(line.tags):
-            return
-
-        center_point, _ = line_center(outers[0], self.flinger)
-        if self.configuration.is_wireframe():
-            # Dead code to make insensitive static analysis happy.
-            color: Color = self.scheme.get_default_color()
-
+        # Check for special drawing modes (time, author)
+        if self.configuration.drawing_mode in (DrawingMode.AUTHOR, DrawingMode.TIME):
+            color: Color
             if self.configuration.drawing_mode == DrawingMode.AUTHOR:
-                color = get_user_color(
-                    line.user if line.user else "", self.configuration.seed
-                )
-            elif self.configuration.drawing_mode == DrawingMode.TIME:
+                if line.user is not None:
+                    color = get_user_color(line.user, self.configuration.seed)
+                else:
+                    color = self.scheme.get_default_color()
+            else:  # DrawingMode.TIME
                 color = get_time_color(line.timestamp, self.osm_data.time)
-            elif self.configuration.drawing_mode == DrawingMode.WHITE:
-                color = Color("#666666")
-            elif self.configuration.drawing_mode == DrawingMode.BLACK:
-                color = Color("#BBBBBB")
-            elif self.configuration.drawing_mode != DrawingMode.NORMAL:
-                logger.fatal(
-                    f"Drawing mode `{self.configuration.drawing_mode}` is not "
-                    "supported."
-                )
-                sys.exit(1)
             self.draw_special_mode(line, inners, outers, color)
             return
 
-        if not line.tags:
+        # Check if it's a building
+        if "building" in tags:
+            if len(outers) > 0 and outers[0]:
+                building: Building = Building(tags, inners, outers)
+                self.add_building(building)
             return
 
-        building_mode: BuildingMode = self.configuration.building_mode
-        if line.tags.get("building") not in (None, "no") or (
-            building_mode == BuildingMode.ISOMETRIC
-            and "building:part" in line.tags
-        ):
-            self.add_building(
-                Building(line.tags, inners, outers, self.flinger, self.scheme)
-            )
-
-        road_matcher: RoadMatcher | None = self.scheme.get_road(line.tags)
-        if road_matcher:
-            if self.configuration.road_mode == RoadMode.NO:
-                return
-            road: Road = Road(
-                line.tags, outers[0], road_matcher, self.flinger, self.scheme
-            )
-            self.roads.append(road)
+        # Check if it's a road
+        if "highway" in tags:
+            for outer in outers:
+                if len(outer) < 2:
+                    continue
+                road: Road = Road(tags, outer)
+                self.roads.add(road)
             return
 
-        processed: set[str] = set()
+        # Get style for the feature
+        styles: list[LineStyle] = self.scheme.get_style(tags)
+        if not styles:
+            return
 
-        recolor: Color | None = None
+        # Add figure for the feature
+        for style in styles:
+            figure: StyledFigure = StyledFigure(tags, inners, outers, style)
+            self.figures.append(figure)
 
-        # Draw railway lines with color as simple wide lines with this color.
-        if line.tags.get("railway") in ("rail", "subway"):
-            for color_tag_key in ["color", "colour"]:
-                if color_tag_key in line.tags:
-                    recolor = self.scheme.get_color(line.tags[color_tag_key])
-                    processed.add(color_tag_key)
-
-        line_styles: list[LineStyle] = self.scheme.get_style(line.tags)
-
-        for line_style in line_styles:
-            new_line_style: LineStyle = line_style
-            if recolor is not None:
-                new_style: dict[str, float | int | str] = dict(line_style.style)
-                new_style["stroke"] = recolor.hex
-                new_line_style = LineStyle(
-                    new_style,
-                    line_style.parallel_offset,
-                    line_style.priority,
-                )
-
-            self.figures.append(
-                StyledFigure(line.tags, inners, outers, new_line_style)
-            )
-
-            if not (
-                line.get_tag("area") == "yes"
-                or line.get_tag("type") == "multipolygon"
-                or (
-                    is_cycle(outers[0])
-                    and line.get_tag("area") != "no"
-                    and self.scheme.is_area(line.tags)
-                )
-            ):
-                continue
-
-            priority: int
-            icon_set: IconSet | None
-            icon_set, priority = self.configuration.get_icon(
-                line.tags, processed
-            )
-            if icon_set is not None:
-                labels: list[Label] = self.text_constructor.construct_text(
-                    line.tags,
-                    processed,
-                    self.configuration.label_mode,
-                )
-                point: Point = Point(
-                    icon_set,
-                    labels,
-                    line.tags,
-                    processed,
-                    center_point,
-                    is_for_node=False,
-                    priority=priority,
-                    add_tooltips=self.configuration.show_tooltips,
-                )
-                self.points.append(point)
-
-        # TODO(enzet): probably we may want to skip the next part if
-        # `line_styles` are not empty.
-        self.add_point_for_line(center_point, inners, line, outers)
+        # Add point/icon at the center if applicable
+        if outers and outers[0]:
+            center, _ = line_center(outers[0], self.flinger)
+            self.add_point_for_line(center, inners, line, outers)
 
     def add_point_for_line(
         self,
@@ -615,7 +539,7 @@ class Constructor:
 
     def get_sorted_figures(self) -> list[StyledFigure]:
         """Get all figures sorted by priority."""
-        return sorted(self.figures)
+        return sorted(self.figures, key=lambda f: f.name)
 
 
 def check_level_number(tags: Tags, level: float) -> bool:
