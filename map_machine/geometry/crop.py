@@ -55,13 +55,13 @@ def _all_inside(nodes: list[OSMNode], bounding_box: BoundingBox) -> bool:
     return all(bounding_box.contains_point(node.coordinates) for node in nodes)
 
 
-def _make_bbox_polygon(bounding_box: BoundingBox) -> Polygon:
+def _make_bbox_polygon(bounding_box: BoundingBox) ->Polygon:
     """Create a Shapely box polygon from a BoundingBox."""
     return box(
-        bounding_box.left,
-        bounding_box.bottom,
-        bounding_box.right,
-        bounding_box.top,
+        bounding_box.min_x,
+        bounding_box.min_y,
+        bounding_box.max_x,
+        bounding_box.max_y,
     )
 
 
