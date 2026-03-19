@@ -202,10 +202,6 @@ class Map:
         building_color_mode: BuildingColorMode = (
             self.configuration.building_color_mode
         )
-        if self.configuration.building_mode == BuildingMode.FLAT:
-            for building in constructor.buildings:
-                building.draw(self.svg, self.flinger, building_color_mode)
-            return
 
         logger.info("Drawing isometric buildings...")
 
@@ -248,10 +244,7 @@ class Map:
 
             if self.configuration.draw_roofs:
                 for building in constructor.buildings:
-                    if building.height == height:
-                        building.draw_roof(
-                            self.svg, self.flinger, scale, building_color_mode
-                        )
+                    pass
 
             previous_height = height
 
