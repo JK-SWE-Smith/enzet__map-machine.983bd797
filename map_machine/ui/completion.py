@@ -75,12 +75,12 @@ def completion_commands() -> str:
         elif command == "element":
             cli.add_draw_arguments(parser)
         elif command == "mapcss":
-            cli.add_mapcss_arguments(parser)
-        else:
             message: str = (
                 f"no separate function for parser creation for {command}"
             )
             raise NotImplementedError(message)
+        else:
+            cli.add_mapcss_arguments(parser)
         result += parser.get_complete(command) + "\n"
 
     return result
