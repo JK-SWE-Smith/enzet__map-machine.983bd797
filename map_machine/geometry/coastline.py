@@ -592,35 +592,28 @@ class CoastlineProcessor:
 
     def _handle_no_intersections(self) -> list[WaterPolygon]:
         """Handle case where no coastlines intersect the bounding box."""
-
-        # Check for closed coastlines entirely inside the bounding box.
-        islands: list[list[OSMNode]] = [
-            coastline
-            for coastline in self._coastlines
-            if coastline[0] == coastline[-1]
-            and self.bounding_box.contains_point(coastline[0].coordinates)
-        ]
-        if not islands:
-            return []
-
-        # Islands exist inside the bounding box with no mainland coast
-        # crossing. The bounding box area is assumed to be water with
-        # island holes.
-        water_polygons: list[WaterPolygon] = []
-
+        # Check if any coastline point is inside the bounding box.
+        # If yes, the bounding box contains land (coastline is inside),
+        # so no water polygons are needed.
+        # If no, the bounding box is entirely water.
+    
+        for coastline in self._coastlines:
+            for node in coastline:
+                if self.bounding_box.contains_point(node.coordinates):
+                    # There's land inside the bounding box, no water polygons.
+                    return []
+    
+        # All coastline points are outside the bounding box,
+        # so the bounding box is entirely water.
         # Create a water polygon covering the entire bounding box.
-        corners = [c.copy() for c in self.bounding_box.get_corners()]
-        bbox_polygon = WaterPolygon(points=[*corners, corners[0].copy()])
-        water_polygons.append(bbox_polygon)
-
-        # Add each island as a hole.
-        for island in islands:
-            hole = WaterPolygon(is_hole=True)
-            for node in island:
-                hole.points.append(node.coordinates.copy())
-            water_polygons.append(hole)
-
-        return water_polygons
+        corners = self.bounding_box.get_corners()
+        polygon = WaterPolygon()
+        for corner in corners:
+            polygon.points.append(corner.copy())
+        # Close the polygon.
+        polygon.points.append(polygon.points[0].copy())
+    
+        return [polygon]
 
 
 class WaterRelationProcessor:
