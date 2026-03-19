@@ -747,7 +747,7 @@ class Scheme:
         line_styles = []
 
         for matcher in self.way_matchers:
-            matching, _ = matcher.is_matched(tags)
+            _, matching = matcher.is_matched(tags)
             if not matching:
                 continue
 
