@@ -117,8 +117,8 @@ class MapCSSWriter:
         clean_shapes = matcher.get_clean_shapes()
         if clean_shapes:
             elements["icon-image"] = (
-                f'"{self.icon_directory_name}/'
-                + "___".join(clean_shapes)
+                "___".join(clean_shapes)
+                + f'"{self.icon_directory_name}/'
                 + '.svg"'
             )
 
