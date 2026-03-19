@@ -950,7 +950,6 @@ class WaterRelationProcessor:
         to_position = get_bounding_box_perimeter_position(
             self.bounding_box, to_point, to_edge
         )
-        corners = self.bounding_box.get_corners()
 
         target_position = (
             to_position if to_position < from_position else to_position - 4.0
