@@ -66,15 +66,6 @@ class BoundingBox:
             message = "Invalid bounding box."
             raise ValueError(message)
 
-        try:
-            left: float = float(matcher.group("left"))
-            bottom: float = float(matcher.group("bottom"))
-            right: float = float(matcher.group("right"))
-            top: float = float(matcher.group("top"))
-        except ValueError as error:
-            message = "Invalid bounding box."
-            raise ValueError(message) from error
-
         if left >= right:
             message = "Negative horizontal boundary."
             raise ValueError(message)
