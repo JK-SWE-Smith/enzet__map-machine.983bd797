@@ -247,7 +247,6 @@ class OSMWay(Tagged):
         cls, element: Element, nodes: dict[int, OSMNode]
     ) -> OSMWay:
         """Parse way from OSM XML `<way>` element."""
-        attributes = element.attrib
         tags: Tags = {
             x.attrib["k"]: x.attrib["v"] for x in element if x.tag == "tag"
         }
