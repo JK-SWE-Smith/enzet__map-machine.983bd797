@@ -74,9 +74,6 @@ def is_matched_tag(
     """
     if matcher_tag_key not in tags:
         return MatchingType.NOT_MATCHED, []
-
-    if matcher_tag_value == "*":
-        return MatchingType.MATCHED_BY_WILDCARD, []
     if tags[matcher_tag_key] == matcher_tag_value:
         return MatchingType.MATCHED, []
     if (
@@ -84,12 +81,6 @@ def is_matched_tag(
         and tags[matcher_tag_key] in matcher_tag_value
     ):
         return MatchingType.MATCHED, []
-    if isinstance(matcher_tag_value, str) and matcher_tag_value.startswith("^"):
-        matcher: re.Match | None = re.match(
-            matcher_tag_value, tags[matcher_tag_key]
-        )
-        if matcher:
-            return MatchingType.MATCHED_BY_REGEX, list(matcher.groups())
 
     return MatchingType.NOT_MATCHED, []
 
