@@ -539,10 +539,6 @@ class OSMData:
             elif element.tag == "node" and parse_nodes:
                 node = OSMNode.from_xml_structure(element)
                 self.add_node(node)
-            elif element.tag == "way" and parse_ways:
-                self.add_way(OSMWay.from_xml_structure(element, self.nodes))
-            elif element.tag == "relation" and parse_relations:
-                self.add_relation(OSMRelation.from_xml_structure(element))
 
     def parse_bounds(self, element: Element) -> None:
         """Parse view box from XML element."""
