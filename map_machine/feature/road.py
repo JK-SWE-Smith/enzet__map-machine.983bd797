@@ -603,8 +603,6 @@ class Road(Tagged):
             raise ValueError(message)
         if self.tags.get("bridge") == "yes":
             color = self.scheme.get_color("$bridge_color")
-        if self.tags.get("ford") == "yes":
-            color = self.scheme.get_color("$ford_color")
         if self.tags.get("embankment") == "yes":
             color = self.scheme.get_color("$embankment_color")
         return color
