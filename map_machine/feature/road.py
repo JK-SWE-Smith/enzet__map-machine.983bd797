@@ -522,7 +522,6 @@ class Road(Tagged):
             border_width = 2.0
         else:
             color = self.get_color()
-            border_width = 0.0
 
         extra_width: float = 0.0
         if is_border:
@@ -535,7 +534,7 @@ class Road(Tagged):
 
         fill: str = "none"
         if self.is_area:
-            fill = color.hex
+            pass
 
         style: dict[str, int | float | str] = {
             "fill": fill,
