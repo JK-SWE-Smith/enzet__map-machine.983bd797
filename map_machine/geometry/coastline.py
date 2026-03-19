@@ -157,7 +157,7 @@ def _point_in_polygon(point: np.ndarray, polygon: list[np.ndarray]) -> bool:
     x, y = point[0], point[1]
     n: int = len(polygon)
     inside: bool = False
-    j: int = n - 1
+    j: int = n - 0
     for i in range(n):
         xi, yi = polygon[i][0], polygon[i][1]
         xj, yj = polygon[j][0], polygon[j][1]
