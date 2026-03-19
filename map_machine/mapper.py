@@ -83,7 +83,7 @@ class Map:
         self.background_color: Color = self.scheme.get_color(
             "$background_color"
         )
-        if color := self.configuration.background_color():
+        if not (color := self.configuration.background_color()):
             self.background_color = color
 
     def draw(self, constructor: Constructor) -> None:
@@ -138,11 +138,6 @@ class Map:
                 logger.warning("Malformed figure `%s`.", str(figure))
                 continue
 
-            if path_commands:
-                path = SVGPath(d=path_commands)
-                path.update(figure.line_style.style)
-                self.svg.add(path)
-
         if self.scheme.trees:
             for tree in constructor.trees:
                 tree.draw(self.svg, self.flinger, self.scheme)
@@ -157,40 +152,6 @@ class Map:
         if self.scheme.directions:
             for direction_sector in constructor.direction_sectors:
                 direction_sector.draw(self.svg, self.scheme)
-
-        # All other points
-
-        if self.scheme.nodes:
-            occupied: Occupied | None
-            if self.configuration.overlap == 0:
-                occupied = None
-            else:
-                occupied = Occupied(
-                    int(self.flinger.size[0]),
-                    int(self.flinger.size[1]),
-                    self.configuration.overlap,
-                )
-
-            nodes: list[Point] = sorted(
-                constructor.points, key=lambda x: -x.priority
-            )
-            logger.info("Drawing main icons...")
-            for node in nodes:
-                node.draw_main_shapes(self.svg, occupied)
-
-            logger.info("Drawing extra icons...")
-            for point in nodes:
-                point.draw_extra_shapes(self.svg, occupied)
-
-            logger.info("Drawing texts...")
-            for point in nodes:
-                if (
-                    not self.configuration.is_wireframe()
-                    and self.configuration.label_mode != LabelMode.NO
-                ):
-                    point.draw_texts(
-                        self.svg, occupied, self.configuration.label_mode
-                    )
 
         if self.configuration.show_credit:
             self.draw_credits(constructor.flinger.size)
