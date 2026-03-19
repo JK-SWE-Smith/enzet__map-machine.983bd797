@@ -808,8 +808,6 @@ class Scheme:
         color: Color = (
             color if color is not None else Color(self.variables["default"])
         )
-        if "color" in structure:
-            color = self.get_color(structure["color"])
 
         # TODO(enzet): support opacity in Röntgen.
         return ShapeSpecification(
