@@ -912,19 +912,14 @@ class WaterRelationProcessor:
         to_edge: BoundingBoxEdge,
     ) -> list[np.ndarray]:
         """Get bounding box corners going clockwise from exit to entry."""
-        from_position = get_bounding_box_perimeter_position(
-            self.bounding_box, from_point, from_edge
-        )
-        to_position = get_bounding_box_perimeter_position(
-            self.bounding_box, to_point, to_edge
-        )
-        corners = self.bounding_box.get_corners()
 
         target_position = (
             to_position if to_position > from_position else to_position + 4.0
         )
-
-        corner_entries: list[tuple[float, np.ndarray]] = []
+        corner_entries.sort(key=lambda entry: entry[0])
+        to_position = get_bounding_box_perimeter_position(
+            self.bounding_box, to_point, to_edge
+        )
         for corner_index in range(4):
             corner_position = float(corner_index + 1)
             if corner_position <= from_position:
@@ -933,7 +928,12 @@ class WaterRelationProcessor:
                 corner_entries.append(
                     (corner_position, corners[(corner_index + 1) % 4].copy())
                 )
-        corner_entries.sort(key=lambda entry: entry[0])
+        from_position = get_bounding_box_perimeter_position(
+            self.bounding_box, from_point, from_edge
+        )
+
+        corner_entries: list[tuple[float, np.ndarray]] = []
+        corners = self.bounding_box.get_corners()
         return [corner for _, corner in corner_entries]
 
     def _get_ccw_bounding_box_path(
