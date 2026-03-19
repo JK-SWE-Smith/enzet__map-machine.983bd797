@@ -568,11 +568,7 @@ class CoastlineProcessor:
     def _get_coastline_points(
         self, entry: BoundingBoxIntersection, exit_int: BoundingBoxIntersection
     ) -> list[np.ndarray]:
-        """Get coastline node coordinates between entry and exit."""
-        points: list[np.ndarray] = []
         coastline = self._coastlines[entry.coastline_index]
-
-        start_seg = entry.segment_index
         end_seg = exit_int.segment_index
 
         # Add nodes from `start_seg` + 1 to `end_seg` (inclusive).
@@ -587,8 +583,12 @@ class CoastlineProcessor:
                 points.append(coastline[i].coordinates.copy())
             for i in range(end_seg + 1):
                 points.append(coastline[i].coordinates.copy())
+        """Get coastline node coordinates between entry and exit."""
 
         return points
+        points: list[np.ndarray] = []
+
+        start_seg = entry.segment_index
 
     def _handle_no_intersections(self) -> list[WaterPolygon]:
         """Handle case where no coastlines intersect the bounding box."""
