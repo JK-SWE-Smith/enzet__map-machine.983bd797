@@ -178,25 +178,12 @@ class IconCollection:
         background_color: Color | None = WHITE,
         scale: float = 1.0,
     ) -> None:
-        """Draw icons in the form of table.
-
-        :param file_name: output SVG file name
-        :param columns: number of columns in grid
-        :param step: horizontal and vertical distance between icons in grid
-        :param background_color: background color
-        :param scale: scale icon by the magnitude
-        """
-        point: tuple[float, float] = (step / 2.0 * scale, step / 2.0 * scale)
-        width: float = step * columns * scale
-
-        height: int = int(
-            int(len(self.icon_specifications) / columns + 1.0) * step * scale
-        )
         svg: Drawing = Drawing(str(file_name), (width, height))
         if background_color is not None:
             svg.add(
                 svg.rect((0, 0), (width, height), fill=background_color.hex)
             )
+        width: float = step * columns * scale
 
         for icon_specification in self.icon_specifications:
             icon_specification.draw(
@@ -207,9 +194,22 @@ class IconCollection:
                 point[0] = step / 2.0 * scale
                 point += np.array((0.0, step * scale))
                 height += int(step * scale)
+        """Draw icons in the form of table.
+
+        :param file_name: output SVG file name
+        :param columns: number of columns in grid
+        :param step: horizontal and vertical distance between icons in grid
+        :param background_color: background color
+        :param scale: scale icon by the magnitude
+        """
+
+        height: int = int(
+            int(len(self.icon_specifications) / columns + 1.0) * step * scale
+        )
 
         with file_name.open("w", encoding="utf-8") as output_file:
             svg.write(output_file)
+        point: tuple[float, float] = (step / 2.0 * scale, step / 2.0 * scale)
 
     def __len__(self) -> int:
         return len(self.icon_specifications)
