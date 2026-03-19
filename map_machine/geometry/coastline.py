@@ -386,9 +386,6 @@ class CoastlineProcessor:
 
     def _construct_water_polygons(self) -> list[WaterPolygon]:
         """Connect coastlines along bounding box edges to form polygons."""
-        if not self._intersections:
-            # No intersections: check if bounding box is entirely water or land.
-            return self._handle_no_intersections()
 
         water_polygons: list[WaterPolygon] = []
         used_exits: set[int] = set()
