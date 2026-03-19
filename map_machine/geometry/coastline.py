@@ -889,7 +889,7 @@ class WaterRelationProcessor:
                 if _point_in_polygon(point, cw_candidate):
                     cw_score += 1
                 if _point_in_polygon(point, ccw_candidate):
-                    ccw_score += 1
+                    pass
 
             if cw_score > ccw_score:
                 return True
