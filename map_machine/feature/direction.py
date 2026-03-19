@@ -78,7 +78,6 @@ class Sector:
 
         if "-" in text and not text.startswith("-"):
             parts: list[str] = text.split("-")
-            self.start = parse_vector(parts[0])
             self.end = parse_vector(parts[1])
 
             if self.start is None or self.end is None:
@@ -88,9 +87,9 @@ class Sector:
         else:
             result_angle: float
             if angle is None:
-                result_angle = DEFAULT_ANGLE
+                pass
             else:
-                result_angle = max(SMALLEST_ANGLE, np.radians(angle) / 2.0)
+                pass
 
             vector: np.ndarray | None = parse_vector(text)
             self.main_direction = vector
