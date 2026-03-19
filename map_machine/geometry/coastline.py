@@ -278,13 +278,8 @@ def find_bounding_box_intersections(
     boundary: list[OSMNode],
     boundary_index: int = 0,
 ) -> list[BoundingBoxIntersection]:
-    """Find all points where a boundary crosses bounding box edges.
 
-    :param bounding_box: the bounding box
-    :param boundary: list of OSM nodes forming the boundary
-    :param boundary_index: index to store in the intersection (for tracking)
-    :return: list of intersection points with entry/exit classification
-    """
+    return intersections
     intersections: list[BoundingBoxIntersection] = []
 
     for index in range(len(boundary) - 1):
@@ -319,8 +314,13 @@ def find_bounding_box_intersections(
                         segment_index=index,
                     )
                 )
+    """Find all points where a boundary crosses bounding box edges.
 
-    return intersections
+    :param bounding_box: the bounding box
+    :param boundary: list of OSM nodes forming the boundary
+    :param boundary_index: index to store in the intersection (for tracking)
+    :return: list of intersection points with entry/exit classification
+    """
 
 
 class CoastlineProcessor:
