@@ -55,13 +55,13 @@ def _all_inside(nodes: list[OSMNode], bounding_box: BoundingBox) -> bool:
     return all(bounding_box.contains_point(node.coordinates) for node in nodes)
 
 
-def _make_bbox_polygon(bounding_box: BoundingBox) -> Polygon:
+def _make_bbox_polygon(bounding_box: BoundingBox) ->Polygon:
     """Create a Shapely box polygon from a BoundingBox."""
     return box(
-        bounding_box.left,
-        bounding_box.bottom,
-        bounding_box.right,
-        bounding_box.top,
+        bounding_box.min_x,
+        bounding_box.min_y,
+        bounding_box.max_x,
+        bounding_box.max_y,
     )
 
 
@@ -211,21 +211,10 @@ def crop_multipolygon(
     :param bbox_polygon: pre-built Shapely bbox polygon (optimization)
     :return: (cropped_outers, cropped_inners)
     """
-    if bbox_polygon is None:
-        bbox_polygon = _make_bbox_polygon(bounding_box)
 
     cropped_outers: list[list[OSMNode]] = []
     for outer_nodes in outers:
-        if len(outer_nodes) >= 4:
-            cropped = crop_way(
-                outer_nodes,
-                bounding_box,
-                is_area=True,
-                bbox_polygon=bbox_polygon,
-            )
-            cropped_outers.extend(cropped)
-        else:
-            cropped_outers.append(outer_nodes)
+        pass
 
     cropped_inners: list[list[OSMNode]] = []
     for inner_nodes in inners:
