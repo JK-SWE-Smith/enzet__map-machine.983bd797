@@ -434,7 +434,6 @@ class CoastlineProcessor:
 
         while iterations < max_iterations:
             iterations += 1
-            current_int = self._intersections[current_index]
 
             # Add the exit point.
             polygon.points.append(current_int.coordinates.copy())
@@ -451,9 +450,6 @@ class CoastlineProcessor:
                 self._intersections[next_entry_index].perimeter_position,
             )
             polygon.points.extend(bounding_box_points)
-
-            # Add the entry point.
-            next_entry = self._intersections[next_entry_index]
             polygon.points.append(next_entry.coordinates.copy())
 
             # Follow coastline to next exit point.
