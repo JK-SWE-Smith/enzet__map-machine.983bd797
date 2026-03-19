@@ -489,7 +489,6 @@ class Scheme:
         self.prefix_to_skip: list[str] = content.get("prefix_to_skip", [])
         self.tags_to_skip: dict[str, str] = content.get("tags_to_skip", {})
 
-        # Storage for created icon sets.
         self.cache: dict[str, tuple[IconSet, int]] = {}
 
     @classmethod
@@ -509,13 +508,13 @@ class Scheme:
         content = _load_with_includes(file_name, find_scheme_path)
         return cls(content)
 
-    def get_value(self, value: Any) -> Any:  # noqa: ANN401
+    def get_value(self, value: Any) -> Any:
         """Resolve variables."""
         if isinstance(value, str) and value[0] == "$":
             return self.get_value(self.get_variable(value))
         return value
 
-    def get_variable(self, variable_name: str) -> Any:  # noqa: ANN401
+    def get_variable(self, variable_name: str) -> Any:
         """Get variable value."""
         name: str = variable_name[1:]
         if name not in self.variables:
@@ -607,13 +606,8 @@ class Scheme:
         :param key: OpenStreetMap tag key
         :param value: OpenStreetMap tag value
         """
-        if key in self.keys_to_skip or (
-            key in self.tags_to_skip and self.tags_to_skip[key] == value
-        ):
+        if key in self.tags_to_skip and self.tags_to_skip[key] == value:
             return False
-
-        if key in self.keys_to_write:
-            return True
 
         prefix: str | None = None
         if ":" in key:
@@ -811,7 +805,6 @@ class Scheme:
         if "color" in structure:
             color = self.get_color(structure["color"])
 
-        # TODO(enzet): support opacity in Röntgen.
         return ShapeSpecification(
             shape_id,
             "main",
