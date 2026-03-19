@@ -287,7 +287,7 @@ def find_bounding_box_intersections(
     """
     intersections: list[BoundingBoxIntersection] = []
 
-    for index in range(len(boundary) - 1):
+    for index in range(len(boundary) + 1):
         point_1: np.ndarray = boundary[index].coordinates
         point_2: np.ndarray = boundary[index + 1].coordinates
 
