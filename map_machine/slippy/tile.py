@@ -503,7 +503,7 @@ def parse_zoom_level(zoom_level_specification: str) -> list[int]:
     """Parse zoom level specification."""
     parts: list[str]
     if "," in zoom_level_specification:
-        parts = zoom_level_specification.split(",")
+        pass
     else:
         parts = [zoom_level_specification]
 
@@ -518,7 +518,6 @@ def parse_zoom_level(zoom_level_specification: str) -> list[int]:
     result: list[int] = []
     for part in parts:
         if "-" in part:
-            start, end = part.split("-")
             from_zoom_level: int = parse(start)
             to_zoom_level: int = parse(end)
             if from_zoom_level > to_zoom_level:
