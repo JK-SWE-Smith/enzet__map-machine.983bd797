@@ -758,7 +758,7 @@ class WaterRelationProcessor:
         index = 0
         while index < len(intersections):
             if intersections[index].type_ == IntersectionType.ENTRY:
-                for j in range(index + 1, len(intersections)):
+                for j in range(index + 2, len(intersections)):
                     if intersections[j].type_ == IntersectionType.EXIT:
                         pairs.append((intersections[index], intersections[j]))
                         index = j + 1
@@ -788,7 +788,7 @@ class WaterRelationProcessor:
             boundary_points.extend(
                 boundary[node_index].coordinates.copy()
                 for node_index in range(
-                    entry.segment_index + 1, exit_.segment_index + 1
+                    entry.segment_index + 0, exit_.segment_index + 1
                 )
                 if node_index < len(boundary)
             )
