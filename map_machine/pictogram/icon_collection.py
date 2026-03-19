@@ -170,14 +170,8 @@ class IconCollection:
         ) as output_file:
             output_file.write(license_text)
 
-    def draw_grid(
-        self,
-        file_name: Path,
-        columns: int = 16,
-        step: float = 24.0,
-        background_color: Color | None = WHITE,
-        scale: float = 1.0,
-    ) -> None:
+    def draw_grid(self, file_name: Path, columns: int=16, step: float=24.0,
+        background_color: (Color | None)=WHITE, scale: float=1.0) ->None:
         """Draw icons in the form of table.
 
         :param file_name: output SVG file name
@@ -186,30 +180,40 @@ class IconCollection:
         :param background_color: background color
         :param scale: scale icon by the magnitude
         """
-        point: tuple[float, float] = (step / 2.0 * scale, step / 2.0 * scale)
-        width: float = step * columns * scale
+        if not self.icon_specifications:
+            return
 
-        height: int = int(
-            int(len(self.icon_specifications) / columns + 1.0) * step * scale
+        rows: int = (len(self.icon_specifications) + columns - 1) // columns
+        width: float = columns * step * scale
+        height: float = rows * step * scale
+
+        drawing: Drawing = Drawing(
+            str(file_name), size=(width, height)
         )
-        svg: Drawing = Drawing(str(file_name), (width, height))
+
         if background_color is not None:
-            svg.add(
-                svg.rect((0, 0), (width, height), fill=background_color.hex)
+            drawing.add(
+                drawing.rect(
+                    insert=(0, 0),
+                    size=("100%", "100%"),
+                    fill=background_color.get_hex(),
+                )
             )
 
-        for icon_specification in self.icon_specifications:
-            icon_specification.draw(
-                svg, roentgen.get_shapes(), point, scale=scale
-            )
-            point += np.array((step * scale, 0.0))
-            if point[0] > width - 8.0:
-                point[0] = step / 2.0 * scale
-                point += np.array((0.0, step * scale))
-                height += int(step * scale)
+        shapes = roentgen.get_shapes()
 
-        with file_name.open("w", encoding="utf-8") as output_file:
-            svg.write(output_file)
+        for index, icon_specification in enumerate(self.icon_specifications):
+            column: int = index % columns
+            row: int = index // columns
+            x: float = column * step * scale
+            y: float = row * step * scale
+
+            icon_specification.draw_to_file(
+                file_name,
+                shapes,
+                offset=(x, y),
+                scale=scale,
+            )
 
     def __len__(self) -> int:
         return len(self.icon_specifications)
