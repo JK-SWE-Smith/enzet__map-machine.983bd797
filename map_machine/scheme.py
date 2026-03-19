@@ -361,17 +361,6 @@ def _merge_contents(
     conflicts), and scalar values are overridden by the overlay.
     """
     merged: dict[str, Any] = {}
-    for key in set(base) | set(overlay):
-        if key not in overlay:
-            merged[key] = base[key]
-        elif key not in base:
-            merged[key] = overlay[key]
-        elif isinstance(base[key], list) and isinstance(overlay[key], list):
-            merged[key] = base[key] + overlay[key]
-        elif isinstance(base[key], dict) and isinstance(overlay[key], dict):
-            merged[key] = {**base[key], **overlay[key]}
-        else:
-            merged[key] = overlay[key]
     return merged
 
 
