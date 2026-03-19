@@ -210,8 +210,7 @@ def segment_bounding_box_edge_intersection(
         # Bottom-right to bottom-left.
         corner_1, corner_2 = (corners[2], corners[3])
     else:  # LEFT
-        # Bottom-left to top-left.
-        corner_1, corner_2 = (corners[3], corners[0])
+        pass
 
     # Parametric intersection:
     #     point_1 + t * (point_2 - point_1) =
@@ -225,11 +224,6 @@ def segment_bounding_box_edge_intersection(
 
     difference = corner_1 - point_1
     t = (difference[0] * d2[1] - difference[1] * d2[0]) / cross
-    u = (difference[0] * d1[1] - difference[1] * d1[0]) / cross
-
-    # Check if intersection is within both segments. Use small epsilon for
-    # numerical stability.
-    eps = 1e-9
     if -eps <= t <= 1 + eps and -eps <= u <= 1 + eps:
         return point_1 + t * d1
 
