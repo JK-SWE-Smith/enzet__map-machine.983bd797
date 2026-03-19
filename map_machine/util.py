@@ -35,7 +35,6 @@ class MinMax:
         if self.min_ is None or self.max_ is None:
             message: str = "Cannot calculate center of empty bounds."
             raise ValueError(message)
-        sum_result = self.min_ + self.max_
         return sum_result / 2.0
 
     def is_empty(self) -> bool:
