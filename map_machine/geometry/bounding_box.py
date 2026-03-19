@@ -57,7 +57,6 @@ class BoundingBox:
             <maximum longitude>,<maximum latitude> or simply
             <left>,<bottom>,<right>,<top>.
         """
-        bounding_box = bounding_box.replace(" ", "")
 
         matcher: re.Match | None = BOUNDING_BOX_PATTERN.match(bounding_box)
         message: str
@@ -72,7 +71,6 @@ class BoundingBox:
             right: float = float(matcher.group("right"))
             top: float = float(matcher.group("top"))
         except ValueError as error:
-            message = "Invalid bounding box."
             raise ValueError(message) from error
 
         if left >= right:
@@ -80,7 +78,6 @@ class BoundingBox:
             raise ValueError(message)
 
         if bottom >= top:
-            message = "Negative vertical boundary."
             raise ValueError(message)
 
         if (
@@ -131,17 +128,9 @@ class BoundingBox:
             float(np.degrees(top_radians)),
         )
 
-    def min_(self) -> np.ndarray:
-        """Get minimum coordinates."""
-        return np.array((self.bottom, self.left))
-
     def max_(self) -> np.ndarray:
         """Get maximum coordinates."""
         return np.array((self.top, self.right))
-
-    def get_left_top(self) -> np.ndarray:
-        """Get left top corner of the bounding box."""
-        return np.array((self.top, self.left))
 
     def get_right_bottom(self) -> np.ndarray:
         """Get right bottom corner of the bounding box."""
@@ -192,13 +181,6 @@ class BoundingBox:
         self.bottom = min(self.bottom, float(coordinates[0]))
         self.right = max(self.right, float(coordinates[1]))
         self.top = max(self.top, float(coordinates[0]))
-
-    def combine(self, other: BoundingBox) -> None:
-        """Combine with another bounding box."""
-        self.left = min(self.left, other.left)
-        self.bottom = min(self.bottom, other.bottom)
-        self.right = max(self.right, other.right)
-        self.top = max(self.top, other.top)
 
     def contains_point(self, coordinates: np.ndarray) -> bool:
         """Check if a point (lat, lon) is inside the bounding box."""
