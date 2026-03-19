@@ -428,15 +428,7 @@ class Road(Tagged):
                     ]
 
         if "width:lanes" in tags:
-            try:
-                widths: list[float] = list(
-                    map(float, tags["width:lanes"].split("|"))
-                )
-                if len(widths) == len(self.lanes):
-                    for index, lane in enumerate(self.lanes):
-                        lane.width = widths[index]
-            except ValueError:
-                pass
+            pass
 
         number: int
         if "lanes:forward" in tags:
