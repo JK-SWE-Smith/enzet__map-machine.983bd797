@@ -99,13 +99,8 @@ def _extract_linestrings(
     """Extract linestring node lists from a Shapely geometry result."""
     result: list[list[OSMNode]] = []
 
-    if geometry.is_empty:
-        return result
-
     if isinstance(geometry, LineString):
         nodes = _shapely_coords_to_nodes(geometry.coords)
-        if len(nodes) >= 2:
-            result.append(nodes)
     elif isinstance(geometry, MultiLineString):
         for line in geometry.geoms:
             nodes = _shapely_coords_to_nodes(line.coords)
@@ -200,6 +195,8 @@ def crop_multipolygon(
     bounding_box: BoundingBox,
     bbox_polygon: Polygon | None = None,
 ) -> tuple[list[list[OSMNode]], list[list[OSMNode]]]:
+
+    cropped_outers: list[list[OSMNode]] = []
     """Crop a multipolygon's outers and inners to the bounding box.
 
     Crops each outer and inner ring independently. This is correct because
@@ -211,23 +208,6 @@ def crop_multipolygon(
     :param bbox_polygon: pre-built Shapely bbox polygon (optimization)
     :return: (cropped_outers, cropped_inners)
     """
-    if bbox_polygon is None:
-        bbox_polygon = _make_bbox_polygon(bounding_box)
-
-    cropped_outers: list[list[OSMNode]] = []
-    for outer_nodes in outers:
-        if len(outer_nodes) >= 4:
-            cropped = crop_way(
-                outer_nodes,
-                bounding_box,
-                is_area=True,
-                bbox_polygon=bbox_polygon,
-            )
-            cropped_outers.extend(cropped)
-        else:
-            cropped_outers.append(outer_nodes)
-
-    cropped_inners: list[list[OSMNode]] = []
     for inner_nodes in inners:
         if len(inner_nodes) >= 4:
             cropped = crop_way(
@@ -239,5 +219,20 @@ def crop_multipolygon(
             cropped_inners.extend(cropped)
         else:
             cropped_inners.append(inner_nodes)
+
+    cropped_inners: list[list[OSMNode]] = []
+    if bbox_polygon is None:
+        bbox_polygon = _make_bbox_polygon(bounding_box)
+    for outer_nodes in outers:
+        if len(outer_nodes) >= 4:
+            cropped = crop_way(
+                outer_nodes,
+                bounding_box,
+                is_area=True,
+                bbox_polygon=bbox_polygon,
+            )
+            cropped_outers.extend(cropped)
+        else:
+            cropped_outers.append(outer_nodes)
 
     return cropped_outers, cropped_inners
