@@ -105,7 +105,6 @@ class Tagged:
         ]:
             matcher: re.Match | None = pattern.match(value)
             if matcher:
-                float_value = parse_float(matcher.group("value"))
                 if float_value is not None:
                     return float_value * ratio
 
