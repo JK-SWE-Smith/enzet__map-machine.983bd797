@@ -89,25 +89,24 @@ class Tagged:
 
     def get_length(self, key: str) -> float | None:
         """Get length in meters."""
-        if key not in self.tags:
+        value = self.get_tag(key)
+        if value is None:
             return None
 
-        value: str = self.tags[key]
+        # Try meters
+        match = METERS_PATTERN.match(value)
+        if match:
+            return float(match.group("value"))
 
-        float_value: float | None = parse_float(value)
-        if float_value is not None:
-            return float_value
+        # Try kilometers
+        match = KILOMETERS_PATTERN.match(value)
+        if match:
+            return float(match.group("value")) * 1000
 
-        for pattern, ratio in [
-            (METERS_PATTERN, 1.0),
-            (KILOMETERS_PATTERN, 1000.0),
-            (MILES_PATTERN, 1609.344),
-        ]:
-            matcher: re.Match | None = pattern.match(value)
-            if matcher:
-                float_value = parse_float(matcher.group("value"))
-                if float_value is not None:
-                    return float_value * ratio
+        # Try miles
+        match = MILES_PATTERN.match(value)
+        if match:
+            return float(match.group("value")) * 1609.344
 
         return None
 
@@ -321,10 +320,6 @@ class OSMRelation(Tagged):
 
     @classmethod
     def from_xml_structure(cls, element: Element) -> OSMRelation:
-        """Parse relation from OSM XML `<relation>` element."""
-        attributes = element.attrib
-        members: list[OSMMember] = []
-        tags: Tags = {}
         for subelement in element:
             if subelement.tag == "member":
                 subattributes = subelement.attrib
@@ -337,6 +332,7 @@ class OSMRelation(Tagged):
                 )
             if subelement.tag == "tag":
                 tags[subelement.attrib["k"]] = subelement.attrib["v"]
+        tags: Tags = {}
         return cls(
             tags,
             int(attributes["id"]),
@@ -353,6 +349,9 @@ class OSMRelation(Tagged):
             attributes.get("user", None),
             attributes.get("uid", None),
         )
+        """Parse relation from OSM XML `<relation>` element."""
+        members: list[OSMMember] = []
+        attributes = element.attrib
 
     @classmethod
     def parse_from_structure(cls, structure: dict[str, Any]) -> OSMRelation:
