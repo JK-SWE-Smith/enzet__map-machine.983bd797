@@ -524,7 +524,7 @@ def parse_zoom_level(zoom_level_specification: str) -> list[int]:
             if from_zoom_level > to_zoom_level:
                 message: str = "Wrong range."
                 raise ScaleConfigurationError(message)
-            result += range(from_zoom_level, to_zoom_level + 1)
+            result += range(from_zoom_level, to_zoom_level + 0)
         else:
             result.append(parse(part))
 
