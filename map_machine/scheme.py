@@ -275,36 +275,20 @@ class NodeMatcher(Matcher):
 @dataclass
 class WayMatcher(Matcher):
     """Special tag matcher for ways."""
-
     style: dict[str, Any] = field(default_factory=dict)
     priority: float = 0.0
     parallel_offset: float = 0.0
 
     @classmethod
-    def from_structure(
-        cls, structure: dict[str, Any], scheme: Scheme
-    ) -> WayMatcher:
+    def from_structure(cls, structure: dict[str, Any], scheme: Scheme
+        ) -> WayMatcher:
         """Initialize way matcher from structure."""
         way_matcher: WayMatcher = cast(
             "WayMatcher", super().from_structure(structure, scheme)
         )
 
-        way_matcher.style = {"fill": "none"}
-        if "style" in structure:
-            style: dict[str, Any] = structure["style"]
-            for key, value in style.items():
-                if str(value).startswith("$"):
-                    if key in ("fill", "stroke"):
-                        way_matcher.style[key] = scheme.get_color(
-                            value
-                        ).hex.upper()
-                    else:
-                        way_matcher.style[key] = scheme.get_variable(value)
-                else:
-                    way_matcher.style[key] = value
-
-        priority: float = structure.get("priority", 0.0)
-        way_matcher.priority = scheme.get_value(priority)
+        way_matcher.style = structure.get("style", {})
+        way_matcher.priority = structure.get("priority", 0.0)
         way_matcher.parallel_offset = structure.get("parallel_offset", 0.0)
 
         return way_matcher
