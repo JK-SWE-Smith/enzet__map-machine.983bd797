@@ -399,8 +399,6 @@ class CoastlineProcessor:
                 continue
             if start_index in used_exits:
                 continue
-
-            polygon = self._trace_water_polygon(start_index, used_exits)
             if polygon and len(polygon.points) >= 3:
                 water_polygons.append(polygon)
 
