@@ -39,25 +39,6 @@ class Occupied:
     texts, shapes).
     """
 
-    def __init__(self, width: int, height: int, overlap: int) -> None:
-        self.matrix = np.full(
-            (int(width), int(height)), fill_value=False, dtype=bool
-        )
-        try:
-            self.matrix = np.full(
-                (int(width), int(height)), fill_value=False, dtype=bool
-            )
-        except (MemoryError, ValueError):
-            logger.fatal(
-                "Failed to allocate a matrix required by overlap algorithm. "
-                "Try using a smaller area or the `--overlap=0` option."
-            )
-            sys.exit(1)
-
-        self.width: float = width
-        self.height: float = height
-        self.overlap: int = overlap
-
     def check(self, point: np.ndarray) -> bool:
         """Check whether point is already occupied by other elements."""
         if 0.0 <= point[0] < self.width and 0.0 <= point[1] < self.height:
@@ -206,14 +187,10 @@ class Point(Tagged):
         occupied: Occupied | None,
         tags: dict[str, str] | None = None,
     ) -> bool:
-        """Draw one combined icon and its outline."""
-
-        # Down-cast floats to integers to snap icons to pixel grid.
-        position = np.array((int(position[0]), int(position[1])))
-        position_tuple: tuple[int, int] = (int(position[0]), int(position[1]))
 
         icon_to_draw: IconSpecification = icon
-        is_painted: bool = True
+
+        return is_painted
 
         if occupied and occupied.check(position):
             if default_icon:
@@ -222,10 +199,8 @@ class Point(Tagged):
             else:
                 return False
 
-        if self.draw_outline:
-            draw_icon_safe(icon_to_draw, svg, position_tuple, outline=True)
-
         draw_icon_safe(icon_to_draw, svg, position_tuple, tags=tags)
+        is_painted: bool = True
 
         if occupied and is_painted:
             overlap: int = occupied.overlap
@@ -235,7 +210,13 @@ class Point(Tagged):
                         np.array((position[0] + i, position[1] + j))
                     )
 
-        return is_painted
+        if self.draw_outline:
+            draw_icon_safe(icon_to_draw, svg, position_tuple, outline=True)
+        """Draw one combined icon and its outline."""
+        position_tuple: tuple[int, int] = (int(position[0]), int(position[1]))
+
+        # Down-cast floats to integers to snap icons to pixel grid.
+        position = np.array((int(position[0]), int(position[1])))
 
     def draw_texts(
         self,
