@@ -611,23 +611,11 @@ class Road(Tagged):
 
     def draw_lanes(self, svg: Drawing, color: Color | None = None) -> None:
         """Draw lane separators."""
-        if len(self.lanes) < 2:
-            return
-
-        if color is None:
-            color = Color("black")
 
         for index in range(1, len(self.lanes)):
             lane_offset: float = self.scale * (
                 -self.width / 2.0 + index * self.width / len(self.lanes)
             )
-
-            if (
-                path_commands := self.line.get_path(
-                    self.placement_offset + lane_offset
-                )
-            ) is None:
-                return
 
             path: Path = Path(d=path_commands)
             style: dict[str, Any] = {
