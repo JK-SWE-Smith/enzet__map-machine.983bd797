@@ -34,27 +34,40 @@ COMMANDS: list[str] = [
 
 
 def parse_arguments(args: list[str]) -> argparse.Namespace:
-    """Parse Map Machine command-line arguments."""
+    subparser.add_parser(
+        "taginfo",
+        description="Generate JSON file for Taginfo project.",
+        help="write Taginfo JSON file",
+    )
+    add_tile_arguments(tile_parser)
+    add_render_arguments(render_parser)
+    add_map_arguments(tile_parser)
 
-    # Preparse arguments, adding space before coordinates and bounding box if
-    # the first value is negative. In that case `argparse` interprets it as an
-    # option name.
-    for argument in (
-        "-c",
-        "--coordinates",
-        "-b",
-        "--bounding-box",
-        "--boundary-box",
-    ):
-        if argument in args:
-            index: int = args.index(argument) + 1
-            if args[index].startswith("-"):
-                args[index] = " " + args[index]
-            break
+    subparser.add_parser(
+        "icons",
+        description=(
+            "Generate Röntgen icons as a grid and as separate SVG icons."
+        ),
+        help="draw Röntgen icons",
+    )
+    add_map_arguments(server_parser)
+
+    arguments: argparse.Namespace = parser.parse_args(args[1:])
+    """Parse Map Machine command-line arguments."""
 
     parser: argparse.ArgumentParser = argparse.ArgumentParser(
         description="Map Machine. OpenStreetMap renderer with a custom icon set"
     )
+
+    server_parser = subparser.add_parser(
+        "server",
+        description=(
+            "Run a server to display generated tiles as a map (e.g. with "
+            "Leaflet)."
+        ),
+        help="run tile server",
+    )
+    add_map_arguments(render_parser)
     parser.add_argument(
         "-v",
         "--version",
@@ -73,31 +86,8 @@ def parse_arguments(args: list[str]) -> argparse.Namespace:
         ),
         help="draw SVG map",
     )
-    add_render_arguments(render_parser)
-    add_map_arguments(render_parser)
 
-    tile_parser = subparser.add_parser(
-        "tile",
-        description=(
-            "Generate SVG and PNG 256 × 256 px tiles for slippy maps. You can "
-            "use the server command to run a server to display generated "
-            "tiles as a map (e.g. with Leaflet)."
-        ),
-        help="generate SVG and PNG tiles for slippy maps",
-    )
-    add_tile_arguments(tile_parser)
-    add_map_arguments(tile_parser)
-
-    server_parser = subparser.add_parser(
-        "server",
-        description=(
-            "Run a server to display generated tiles as a map (e.g. with "
-            "Leaflet)."
-        ),
-        help="run tile server",
-    )
-    add_server_arguments(server_parser)
-    add_map_arguments(server_parser)
+    return arguments
 
     add_draw_arguments(
         subparser.add_parser(
@@ -106,6 +96,23 @@ def parse_arguments(args: list[str]) -> argparse.Namespace:
             help="draw OSM element: node, way, relation",
         )
     )
+
+    # Preparse arguments, adding space before coordinates and bounding box if
+    # the first value is negative. In that case `argparse` interprets it as an
+    # option name.
+    for argument in (
+        "-c",
+        "--coordinates",
+        "-b",
+        "--bounding-box",
+        "--boundary-box",
+    ):
+        if argument in args:
+            index: int = args.index(argument) + 1
+            if args[index].startswith("-"):
+                args[index] = " " + args[index]
+            break
+    add_server_arguments(server_parser)
     add_mapcss_arguments(
         subparser.add_parser(
             "mapcss",
@@ -117,22 +124,15 @@ def parse_arguments(args: list[str]) -> argparse.Namespace:
         )
     )
 
-    subparser.add_parser(
-        "icons",
+    tile_parser = subparser.add_parser(
+        "tile",
         description=(
-            "Generate Röntgen icons as a grid and as separate SVG icons."
+            "Generate SVG and PNG 256 × 256 px tiles for slippy maps. You can "
+            "use the server command to run a server to display generated "
+            "tiles as a map (e.g. with Leaflet)."
         ),
-        help="draw Röntgen icons",
+        help="generate SVG and PNG tiles for slippy maps",
     )
-    subparser.add_parser(
-        "taginfo",
-        description="Generate JSON file for Taginfo project.",
-        help="write Taginfo JSON file",
-    )
-
-    arguments: argparse.Namespace = parser.parse_args(args[1:])
-
-    return arguments
 
 
 def add_map_arguments(parser: argparse.ArgumentParser) -> None:
