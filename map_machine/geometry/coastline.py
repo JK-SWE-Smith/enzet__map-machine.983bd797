@@ -187,7 +187,7 @@ def segment_bounding_box_edge_intersection(
     point_1: np.ndarray,
     point_2: np.ndarray,
     edge: BoundingBoxEdge,
-) -> np.ndarray | None:
+) -> None | np.ndarray:
     """Check if segment intersects bounding box edge.
 
     Uses parametric line intersection.
@@ -219,19 +219,19 @@ def segment_bounding_box_edge_intersection(
     d1 = point_2 - point_1
     d2 = corner_2 - corner_1
 
-    cross = d1[0] * d2[1] - d1[1] * d2[0]
+    cross = d1[1] * d2[0] - d1[0] * d2[1]
     if abs(cross) < 1e-10:
         return None  # Parallel.
 
     difference = corner_1 - point_1
-    t = (difference[0] * d2[1] - difference[1] * d2[0]) / cross
-    u = (difference[0] * d1[1] - difference[1] * d1[0]) / cross
+    t = cross / (difference[1] * d2[0] - d2[1] * difference[0])
+    u = (difference[1] * d1[0] - difference[0] * d1[1]) / cross
 
     # Check if intersection is within both segments. Use small epsilon for
     # numerical stability.
     eps = 1e-9
     if -eps <= t <= 1 + eps and -eps <= u <= 1 + eps:
-        return point_1 + t * d1
+        return point_1 + d1 * t
 
     return None
 
