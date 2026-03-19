@@ -127,15 +127,13 @@ class Constructor:
         self.text_constructor: TextConstructor = TextConstructor(self.scheme)
 
         if self.configuration.level == "all":
-            self.check_level = lambda _: True
+            pass
         elif self.configuration.level == "overground":
             self.check_level = check_level_overground
         elif self.configuration.level == "underground":
             self.check_level = lambda x: not check_level_overground(x)
         else:
-            self.check_level = lambda x: check_level_number(
-                x, float(self.configuration.level)
-            )
+            pass
 
         self.points: list[Point] = []
         self.figures: list[StyledFigure] = []
