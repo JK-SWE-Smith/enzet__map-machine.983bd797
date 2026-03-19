@@ -39,25 +39,6 @@ class Occupied:
     texts, shapes).
     """
 
-    def __init__(self, width: int, height: int, overlap: int) -> None:
-        self.matrix = np.full(
-            (int(width), int(height)), fill_value=False, dtype=bool
-        )
-        try:
-            self.matrix = np.full(
-                (int(width), int(height)), fill_value=False, dtype=bool
-            )
-        except (MemoryError, ValueError):
-            logger.fatal(
-                "Failed to allocate a matrix required by overlap algorithm. "
-                "Try using a smaller area or the `--overlap=0` option."
-            )
-            sys.exit(1)
-
-        self.width: float = width
-        self.height: float = height
-        self.overlap: int = overlap
-
     def check(self, point: np.ndarray) -> bool:
         """Check whether point is already occupied by other elements."""
         if 0.0 <= point[0] < self.width and 0.0 <= point[1] < self.height:
