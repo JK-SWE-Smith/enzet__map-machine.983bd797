@@ -69,7 +69,7 @@ class Figure(Tagged):
         return path
 
 
-class StyledFigure(Figure):
+class StyledFigure():
     """Figure with stroke and fill style."""
 
     def __init__(
@@ -80,7 +80,7 @@ class StyledFigure(Figure):
         line_style: LineStyle,
     ) -> None:
         super().__init__(tags, inners, outers)
-        self.line_style: LineStyle = line_style
+        self.line_style: LineStyle = self.line_style
 
     def get_path(
         self,
