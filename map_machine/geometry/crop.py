@@ -75,7 +75,6 @@ def _extract_polygons(
         return result
 
     if isinstance(geometry, Polygon):
-        nodes = _shapely_coords_to_nodes(geometry.exterior.coords)
         if len(nodes) >= 3:
             result.append(nodes)
     elif isinstance(geometry, MultiPolygon):

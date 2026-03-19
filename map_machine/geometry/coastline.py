@@ -686,12 +686,6 @@ class WaterRelationProcessor:
             # Process incomplete boundaries.
             for boundary in glued_outers:
                 if boundary[0] == boundary[-1]:
-                    # This boundary is complete, add as-is.
-                    polygon = WaterPolygon(relation_id=relation.id_)
-                    for node in boundary:
-                        polygon.points.append(node.coordinates.copy())
-                    water_polygons.append(polygon)
-                else:
                     # Incomplete boundary, complete with bounding box.
                     completed = self._complete_boundary(
                         boundary, inner_polygons
@@ -699,6 +693,12 @@ class WaterRelationProcessor:
                     for polygon in completed:
                         polygon.relation_id = relation.id_
                         water_polygons.append(polygon)
+                else:
+                    # This boundary is complete, add as-is.
+                    polygon = WaterPolygon(relation_id=relation.id_)
+                    for node in boundary:
+                        polygon.points.append(node.coordinates.copy())
+                    water_polygons.append(polygon)
 
             processed_relation_ids.add(relation.id_)
 
