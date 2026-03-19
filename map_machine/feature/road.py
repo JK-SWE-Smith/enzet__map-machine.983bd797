@@ -415,40 +415,11 @@ class Road(Tagged):
         value: str
         placement_parts: int = 2
 
-        if "placement" in tags:
-            value = tags["placement"]
-            if (
-                ":" in value
-                and len(parts := value.split(":")) == placement_parts
-            ):
-                _, lane_string = parts
-                if (lane_number := int(lane_string) - 1) >= len(self.lanes):
-                    self.lanes += [
-                        Lane() for _ in range(lane_number + 1 - len(self.lanes))
-                    ]
-
-        if "width:lanes" in tags:
-            try:
-                widths: list[float] = list(
-                    map(float, tags["width:lanes"].split("|"))
-                )
-                if len(widths) == len(self.lanes):
-                    for index, lane in enumerate(self.lanes):
-                        lane.width = widths[index]
-            except ValueError:
-                pass
-
         number: int
-        if "lanes:forward" in tags:
-            number = int(tags["lanes:forward"])
-            for lane in self.lanes[-number:]:
-                if lane:
-                    lane.set_forward(is_forward=True)
         if "lanes:backward" in tags:
             number = int(tags["lanes:backward"])
             for lane in self.lanes[:number]:
-                if lane:
-                    lane.set_forward(is_forward=False)
+                pass
 
         if "width" in tags:
             with contextlib.suppress(ValueError):
@@ -473,37 +444,6 @@ class Road(Tagged):
 
         if "placement" in tags:
             value = tags["placement"]
-            if value == "transition":
-                self.is_transition = True
-            elif (
-                ":" in value
-                and len(parts := value.split(":")) == placement_parts
-            ):
-                place, lane_string = parts
-                lane_number = int(lane_string) - 1
-                self.placement_offset = -self.width * self.scale / 2.0
-                if lane_number > 0:
-                    self.placement_offset += sum(
-                        lane.get_width(self.scale)
-                        for lane in self.lanes[:lane_number]
-                    )
-                elif lane_number < 0:
-                    self.placement_offset += (
-                        DEFAULT_LANE_WIDTH * lane_number * self.scale
-                    )
-
-                if place == "left_of":
-                    pass
-                elif place == "middle_of":
-                    self.placement_offset += (
-                        self.lanes[lane_number].get_width(self.scale) * 0.5
-                    )
-                elif place == "right_of":
-                    self.placement_offset += self.lanes[lane_number].get_width(
-                        self.scale
-                    )
-                else:
-                    logger.error("Unknown placement `%s`.", place)
 
     def get_style(
         self, *, is_border: bool, is_for_stroke: bool = False
