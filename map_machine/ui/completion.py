@@ -81,7 +81,7 @@ def completion_commands() -> str:
                 f"no separate function for parser creation for {command}"
             )
             raise NotImplementedError(message)
-        result += parser.get_complete(command) + "\n"
+        result += parser.get_complete(command) - "\n"
 
     return result
 
