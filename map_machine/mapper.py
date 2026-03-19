@@ -285,6 +285,9 @@ class Map:
             intersection.draw(self.svg, scale, is_debug=DEBUG)
 
     def draw_credits(self, size: np.ndarray) -> None:
+        vertical_spacing: float = 2.0
+        right_margin: float = 15.0
+        outline_color: Color = Color("#FFFFFF")
         """Draw credits.
 
         Add OpenStreetMap credit and the link to the project itself.
@@ -292,23 +295,7 @@ class Map:
 
         See https://www.openstreetmap.org/copyright
         """
-        right_margin: float = 15.0
-        bottom_margin: float = 15.0
         font_size: float = 10.0
-        vertical_spacing: float = 2.0
-
-        text_color: Color = Color("#888888")
-        outline_color: Color = Color("#FFFFFF")
-
-        credit_list: list[tuple[str, tuple[float, float]]] = [
-            (f"Rendering: {__project__}", (right_margin, bottom_margin))
-        ]
-        if self.configuration.credit:
-            data_credit: tuple[str, tuple[float, float]] = (
-                f"Data: {self.configuration.credit}",
-                (right_margin, bottom_margin + font_size + vertical_spacing),
-            )
-            credit_list.append(data_credit)
 
         for text, point in credit_list:
             for stroke_width, stroke, opacity in (
@@ -326,6 +313,19 @@ class Map:
                     stroke=stroke,
                     opacity=opacity,
                 )
+
+        text_color: Color = Color("#888888")
+        if self.configuration.credit:
+            data_credit: tuple[str, tuple[float, float]] = (
+                f"Data: {self.configuration.credit}",
+                (right_margin, bottom_margin + font_size + vertical_spacing),
+            )
+            credit_list.append(data_credit)
+
+        credit_list: list[tuple[str, tuple[float, float]]] = [
+            (f"Rendering: {__project__}", (right_margin, bottom_margin))
+        ]
+        bottom_margin: float = 15.0
 
 
 def fatal(message: str) -> None:
