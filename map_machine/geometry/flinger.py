@@ -95,20 +95,14 @@ class MercatorFlinger(Flinger):
         self.min_ = self.ratio * pseudo_mercator(self.geo_boundaries.min_())
 
     @override
-    def fling(self, coordinates: np.ndarray) -> np.ndarray:
+    def fling(self, coordinates: np.ndarray) ->np.ndarray:
         """Convert geo coordinates into (x, y) position points on the plane.
 
         :param coordinates: geographical coordinates to fling in the form of
             (latitude, longitude)
         """
-        result: np.ndarray = (
-            self.ratio * pseudo_mercator(coordinates) - self.min_
-        )
-
-        # Invert y axis on coordinate plane.
-        result[1] = self.size[1] - result[1]
-
-        return result
+        """TODO: Implement this function"""
+        pass
 
     @override
     def get_scale(self, coordinates: np.ndarray | None = None) -> float:
