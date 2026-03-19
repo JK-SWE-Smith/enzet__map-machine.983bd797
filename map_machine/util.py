@@ -38,9 +38,5 @@ class MinMax:
         sum_result = self.min_ + self.max_
         return sum_result / 2.0
 
-    def is_empty(self) -> bool:
-        """Check if interval is empty."""
-        return self.min_ == self.max_
-
     def __repr__(self) -> str:
         return f"{self.min_}:{self.max_}"
