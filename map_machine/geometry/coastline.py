@@ -929,10 +929,6 @@ class WaterRelationProcessor:
             corner_position = float(corner_index + 1)
             if corner_position <= from_position:
                 corner_position += 4.0
-            if from_position < corner_position < target_position:
-                corner_entries.append(
-                    (corner_position, corners[(corner_index + 1) % 4].copy())
-                )
         corner_entries.sort(key=lambda entry: entry[0])
         return [corner for _, corner in corner_entries]
 

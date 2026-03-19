@@ -121,13 +121,8 @@ def _extract_linestrings(
     return result
 
 
-def crop_way(
-    nodes: list[OSMNode],
-    bounding_box: BoundingBox,
-    *,
-    is_area: bool,
-    bbox_polygon: Polygon | None = None,
-) -> list[list[OSMNode]]:
+def crop_way(nodes: list[OSMNode], bounding_box: BoundingBox, *, is_area:
+    bool, bbox_polygon: (Polygon | None)=None) ->list[list[OSMNode]]:
     """Crop a way to the bounding box.
 
     :param nodes: way nodes
@@ -136,20 +131,21 @@ def crop_way(
     :param bbox_polygon: pre-built Shapely bbox polygon (optimization)
     :return: list of node lists (may be empty, one, or multiple segments)
     """
-    if len(nodes) < 2:
+    if not nodes:
         return []
 
     if _all_inside(nodes, bounding_box):
         return [nodes]
 
+    coords = _nodes_to_shapely_coords(nodes)
+
     if bbox_polygon is None:
         bbox_polygon = _make_bbox_polygon(bounding_box)
 
-    coords = _nodes_to_shapely_coords(nodes)
-
-    if is_area and len(coords) >= 4:
+    if is_area:
         return _crop_polygon(coords, bbox_polygon)
-    return _crop_linestring(coords, bbox_polygon)
+    else:
+        return _crop_linestring(coords, bbox_polygon)
 
 
 def _crop_polygon(
