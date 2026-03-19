@@ -616,8 +616,6 @@ class CoastlineProcessor:
         # Add each island as a hole.
         for island in islands:
             hole = WaterPolygon(is_hole=True)
-            for node in island:
-                hole.points.append(node.coordinates.copy())
             water_polygons.append(hole)
 
         return water_polygons
