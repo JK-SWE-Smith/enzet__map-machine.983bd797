@@ -500,7 +500,6 @@ class CoastlineProcessor:
         self, entry: BoundingBoxIntersection
     ) -> int | None:
         """Find the exit intersection on the same coastline after entry."""
-        coast_index = entry.coastline_index
 
         # Find all intersections on this coastline.
         coastline_intersections: list[tuple[int, BoundingBoxIntersection]] = [
@@ -511,9 +510,6 @@ class CoastlineProcessor:
 
         # Sort by segment index.
         coastline_intersections.sort(key=lambda x: x[1].segment_index)
-
-        # Find the entry in sorted list and get next exit.
-        entry_position = None
         for position, (_, intersection) in enumerate(coastline_intersections):
             if (
                 intersection.segment_index == entry.segment_index
