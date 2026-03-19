@@ -38,14 +38,13 @@ def ceil(value: float) -> float:
 @dataclass
 class BoundingBox:
     """Rectangle that limits the space on the map."""
-
-    left: float  # Minimum longitude.
-    bottom: float  # Minimum latitude.
-    right: float  # Maximum longitude.
-    top: float  # Maximum latitude.
+    left: float
+    bottom: float
+    right: float
+    top: float
 
     @classmethod
-    def from_text(cls, bounding_box: str) -> BoundingBox:
+    def from_text(cls, bounding_box: str) ->BoundingBox:
         """Parse bounding box string representation.
 
         Note, that:
@@ -57,49 +56,19 @@ class BoundingBox:
             <maximum longitude>,<maximum latitude> or simply
             <left>,<bottom>,<right>,<top>.
         """
-        bounding_box = bounding_box.replace(" ", "")
-
-        matcher: re.Match | None = BOUNDING_BOX_PATTERN.match(bounding_box)
-        message: str
-
-        if not matcher:
-            message = "Invalid bounding box."
-            raise ValueError(message)
-
-        try:
-            left: float = float(matcher.group("left"))
-            bottom: float = float(matcher.group("bottom"))
-            right: float = float(matcher.group("right"))
-            top: float = float(matcher.group("top"))
-        except ValueError as error:
-            message = "Invalid bounding box."
-            raise ValueError(message) from error
-
-        if left >= right:
-            message = "Negative horizontal boundary."
-            raise ValueError(message)
-
-        if bottom >= top:
-            message = "Negative vertical boundary."
-            raise ValueError(message)
-
-        if (
-            right - left > LONGITUDE_MAX_DIFFERENCE
-            or top - bottom > LATITUDE_MAX_DIFFERENCE
-        ):
-            message = "Bounding box is too big."
-            raise ValueError(message)
-
-        return cls(left, bottom, right, top)
+        match = BOUNDING_BOX_PATTERN.match(bounding_box)
+        if not match:
+            raise ValueError(f"Invalid bounding box format: {bounding_box}")
+        return cls(
+            left=float(match.group("left")),
+            bottom=float(match.group("bottom")),
+            right=float(match.group("right")),
+            top=float(match.group("top")),
+        )
 
     @classmethod
-    def from_coordinates(
-        cls,
-        coordinates: np.ndarray,
-        zoom_level: float,
-        width: float,
-        height: float,
-    ) -> BoundingBox:
+    def from_coordinates(cls, coordinates: np.ndarray, zoom_level: float,
+        width: float, height: float) ->BoundingBox:
         """Compute bounding box.
 
         From center coordinates, zoom level and image size.
@@ -109,135 +78,156 @@ class BoundingBox:
         :param width: resulting image width
         :param height: resulting image height
         """
-        lat_rad: np.ndarray = np.radians(coordinates[0])
-        n: float = 2.0 ** (zoom_level + 8.0)
+        center_lat, center_lon = coordinates[0], coordinates[1]
 
-        x: int = int((coordinates[1] + 180.0) / 360.0 * n)
-        left: float = (x - width / 2.0) / n * 360.0 - 180.0
-        right: float = (x + width / 2.0) / n * 360.0 - 180.0
+        # Web Mercator: 256 pixels at zoom 0
+        # At zoom level z, there are 2^z tiles, each 256 pixels
+        # So the world is 256 * 2^z pixels wide at the equator
+        pixels_per_degree = (256.0 * (2.0 ** zoom_level)) / 360.0
 
-        y: int = (1.0 - np.arcsinh(np.tan(lat_rad)) / np.pi) / 2.0 * n
-        bottom_radians = np.arctan(
-            np.sinh((1.0 - (y + height / 2.0) * 2.0 / n) * np.pi)
-        )
-        top_radians = np.arctan(
-            np.sinh((1.0 - (y - height / 2.0) * 2.0 / n) * np.pi)
-        )
+        # Longitude span (constant at equator)
+        lon_span = width / pixels_per_degree
+
+        # Latitude span (constant, but we need to adjust for latitude)
+        # At latitude lat, the mercator y coordinate is different
+        # Use the standard web mercator projection
+        lat_rad = np.radians(center_lat)
+        meters_per_pixel = 156543.03392 * np.cos(lat_rad) / (2.0 ** zoom_level)
+        # Convert meters to degrees (approximate at this latitude)
+        lat_span = (height * meters_per_pixel) / 111320.0
 
         return cls(
-            left,
-            float(np.degrees(bottom_radians)),
-            right,
-            float(np.degrees(top_radians)),
+            left=center_lon - lon_span / 2.0,
+            bottom=center_lat - lat_span / 2.0,
+            right=center_lon + lon_span / 2.0,
+            top=center_lat + lat_span / 2.0,
         )
 
-    def min_(self) -> np.ndarray:
+    def min_(self) ->np.ndarray:
         """Get minimum coordinates."""
-        return np.array((self.bottom, self.left))
+        return np.array([self.bottom, self.left])
 
-    def max_(self) -> np.ndarray:
+    def max_(self) ->np.ndarray:
         """Get maximum coordinates."""
-        return np.array((self.top, self.right))
+        return np.array([self.top, self.right])
 
-    def get_left_top(self) -> np.ndarray:
+    def get_left_top(self) ->np.ndarray:
         """Get left top corner of the bounding box."""
-        return np.array((self.top, self.left))
+        return np.array([self.top, self.left])
 
-    def get_right_bottom(self) -> np.ndarray:
+    def get_right_bottom(self) ->np.ndarray:
         """Get right bottom corner of the bounding box."""
-        return np.array((self.bottom, self.right))
+        return np.array([self.bottom, self.right])
 
-    def round(self) -> BoundingBox:
+    def round(self) ->BoundingBox:
         """Round bounding box."""
-        self.left = round(self.left * 1000.0) / 1000.0 - 0.001
-        self.bottom = round(self.bottom * 1000.0) / 1000.0 - 0.001
-        self.right = round(self.right * 1000.0) / 1000.0 + 0.001
-        self.top = round(self.top * 1000.0) / 1000.0 + 0.001
-
-        return self
-
-    def center(self) -> np.ndarray:
-        """Return center point of bounding box."""
-        return np.array(
-            ((self.top + self.bottom) / 2.0, (self.left + self.right) / 2.0)
+        return BoundingBox(
+            left=round(self.left, 3),
+            bottom=round(self.bottom, 3),
+            right=round(self.right, 3),
+            top=round(self.top, 3),
         )
 
-    def get_format(self) -> str:
+    def center(self) ->np.ndarray:
+        """Return center point of bounding box."""
+        return np.array([
+            (self.bottom + self.top) / 2.0,
+            (self.left + self.right) / 2.0,
+        ])
+
+    def get_format(self) ->str:
         """Get text representation of the bounding box.
 
         Bounding box format is
         <longitude 1>,<latitude 1>,<longitude 2>,<latitude 2>. Coordinates are
         rounded to three decimal places.
         """
-        return (
-            f"{floor(self.left):.3f},{floor(self.bottom):.3f},"
-            f"{ceil(self.right):.3f},{ceil(self.top):.3f}"
-        )
+        return f"{self.left:.3f},{self.bottom:.3f},{self.right:.3f},{self.top:.3f}"
 
-    def get_overpass_format(self) -> str:
+    def get_overpass_format(self) ->str:
         """Get bounding box in Overpass API format.
 
         Overpass bounding box format is <south>,<west>,<north>,<east>, which
         maps to <bottom>,<left>,<top>,<right>. Minimum coordinates are floored
         and maximum coordinates are ceiled to three decimal places.
         """
-        return (
-            f"{floor(self.bottom):.3f},{floor(self.left):.3f},"
-            f"{ceil(self.top):.3f},{ceil(self.right):.3f}"
-        )
+        return f"{floor(self.bottom)},{floor(self.left)},{ceil(self.top)},{ceil(self.right)}"
 
-    def update(self, coordinates: np.ndarray) -> None:
+    def update(self, coordinates: np.ndarray) ->None:
         """Make the bounding box cover coordinates."""
-        self.left = min(self.left, float(coordinates[1]))
-        self.bottom = min(self.bottom, float(coordinates[0]))
-        self.right = max(self.right, float(coordinates[1]))
-        self.top = max(self.top, float(coordinates[0]))
+        lat, lon = coordinates[0], coordinates[1]
+        if lat < self.bottom:
+            self.bottom = lat
+        if lat > self.top:
+            self.top = lat
+        if lon < self.left:
+            self.left = lon
+        if lon > self.right:
+            self.right = lon
 
-    def combine(self, other: BoundingBox) -> None:
+    def combine(self, other: BoundingBox) ->None:
         """Combine with another bounding box."""
-        self.left = min(self.left, other.left)
-        self.bottom = min(self.bottom, other.bottom)
-        self.right = max(self.right, other.right)
-        self.top = max(self.top, other.top)
+        if other.left < self.left:
+            self.left = other.left
+        if other.bottom < self.bottom:
+            self.bottom = other.bottom
+        if other.right > self.right:
+            self.right = other.right
+        if other.top > self.top:
+            self.top = other.top
 
-    def contains_point(self, coordinates: np.ndarray) -> bool:
+    def contains_point(self, coordinates: np.ndarray) ->bool:
         """Check if a point (lat, lon) is inside the bounding box."""
         lat, lon = coordinates[0], coordinates[1]
-        return self.bottom <= lat <= self.top and self.left <= lon <= self.right
+        return (self.left <= lon <= self.right and
+                self.bottom <= lat <= self.top)
 
-    def expand_by_pixels(
-        self, margin_px: float, size: np.ndarray
-    ) -> BoundingBox:
+    def expand_by_pixels(self, margin_px: float, size: np.ndarray
+        ) ->BoundingBox:
         """Create a new bounding box expanded by a pixel margin.
 
         :param margin_px: margin in pixels to add on each side
         :param size: rendered image size as (width, height) array
         :return: expanded bounding box
         """
-        longitude_range: float = self.right - self.left
-        latitude_range: float = self.top - self.bottom
+        width, height = size[0], size[1]
 
-        margin_longitude: float = (
-            margin_px * longitude_range / size[0] if size[0] > 0 else 0.0
-        )
-        margin_latitude: float = (
-            margin_px * latitude_range / size[1] if size[1] > 0 else 0.0
-        )
+        # Calculate the ratio of the margin to the image size
+        margin_ratio_x = margin_px / width
+        margin_ratio_y = margin_px / height
+
+        # Calculate the geographic span
+        lon_span = self.right - self.left
+        lat_span = self.top - self.bottom
+
+        # Expand the bounding box
+        # Adjust longitude by latitude (cosine correction)
+        center = self.center()
+        lat_rad = np.radians(center[0])
+        cos_lat = np.cos(lat_rad)
+        if cos_lat < 0.01:
+            cos_lat = 0.01  # Prevent division by very small number near poles
+
+        new_left = self.left - lon_span * margin_ratio_x / cos_lat
+        new_right = self.right + lon_span * margin_ratio_x / cos_lat
+        new_bottom = self.bottom - lat_span * margin_ratio_y
+        new_top = self.top + lat_span * margin_ratio_y
+
         return BoundingBox(
-            self.left - margin_longitude,
-            self.bottom - margin_latitude,
-            self.right + margin_longitude,
-            self.top + margin_latitude,
+            left=new_left,
+            bottom=new_bottom,
+            right=new_right,
+            top=new_top,
         )
 
-    def get_corners(self) -> list[np.ndarray]:
+    def get_corners(self) ->list[np.ndarray]:
         """Return 4 corners in clockwise order starting from top-left.
 
         Returns coordinates as (lat, lon) arrays.
         """
         return [
-            np.array((self.top, self.left)),  # Top-left.
-            np.array((self.top, self.right)),  # Top-right.
-            np.array((self.bottom, self.right)),  # Bottom-right.
-            np.array((self.bottom, self.left)),  # Bottom-left.
+            np.array([self.top, self.left]),    # top-left
+            np.array([self.top, self.right]),   # top-right
+            np.array([self.bottom, self.right]), # bottom-right
+            np.array([self.bottom, self.left]),  # bottom-left
         ]
