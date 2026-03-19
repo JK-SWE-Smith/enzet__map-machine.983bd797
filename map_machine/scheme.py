@@ -685,12 +685,12 @@ class Scheme:
                 main_icon.add_specifications(specifications)
                 processed |= matcher_tags
             if matcher.add_shapes:
-                specifications = [
+                specifications = (
                     self.get_shape_specification(
                         x, color=self.get_extra_color()
                     )
                     for x in matcher.add_shapes
-                ]
+                )
                 extra_icons += [IconSpecification("", specifications, "")]
                 processed |= matcher_tags
             if matcher.set_main_color and main_icon:
@@ -702,15 +702,15 @@ class Scheme:
                 color = self.get_color(f"${value}")
                 processed.add("material")
 
-        for tag_key, tag_value in tags.items():
-            if tag_key.endswith((":color", ":colour")):
-                color = self.get_color(tag_value)
-                processed.add(tag_key)
-
         for color_tag_key in ["colour", "color", "building:colour"]:
             if color_tag_key in tags:
                 color = self.get_color(tags[color_tag_key])
                 processed.add(color_tag_key)
+
+        for tag_key, tag_value in tags.items():
+            if tag_key.endswith((":color", ":colour")):
+                color = self.get_color(tag_value)
+                processed.add(tag_key)
 
         if not main_icon:
             dot_spec: ShapeSpecification = ShapeSpecification(
