@@ -493,15 +493,6 @@ class Constructor:
                 ),
                 set(),
             )
-            point = Point(
-                icon_set,
-                [],
-                tags,
-                processed,
-                flung,
-                draw_outline=False,
-                add_tooltips=self.configuration.show_tooltips,
-            )
             self.points.append(point)
             return
 
@@ -529,8 +520,6 @@ class Constructor:
                 )
                 self.points.append(point)
                 return
-
-        icon_set, priority = self.configuration.get_icon(tags, processed)
         if icon_set is None:
             return
 
@@ -551,17 +540,6 @@ class Constructor:
 
         if "direction" in node.tags or "camera:direction" in node.tags:
             self.direction_sectors.append(DirectionSector(tags, flung))
-
-        point = Point(
-            icon_set,
-            labels,
-            tags,
-            processed,
-            flung,
-            priority=priority,
-            draw_outline=draw_outline,
-            add_tooltips=self.configuration.show_tooltips,
-        )
         self.points.append(point)
 
     def add_water_figures(self, water_polygons: list[WaterPolygon]) -> None:
