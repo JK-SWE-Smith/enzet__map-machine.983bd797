@@ -178,7 +178,7 @@ class Matcher(Tagged):
                 return False, {}
 
             if matched_groups:
-                for index, element in enumerate(matched_groups):
+                for index, element in enumerate(matched_groups, start=1):
                     groups[f"#{config_tag_key}{index}"] = element
 
         if self.exception:
