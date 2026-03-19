@@ -99,34 +99,6 @@ class Sector:
                 self.start = np.dot(rotation_matrix(result_angle), vector)
                 self.end = np.dot(rotation_matrix(-result_angle), vector)
 
-    def draw(self, center: np.ndarray, radius: float) -> PathCommands | None:
-        """Construct SVG path commands for arc element.
-
-        :param center: arc center point
-        :param radius: arc radius
-        :return: SVG path commands
-        """
-        if self.start is None or self.end is None:
-            return None
-
-        start: np.ndarray = center + radius * self.end
-        end: np.ndarray = center + radius * self.start
-
-        return ["L", start, "A", radius, radius, 0, "0", 0, end]
-
-    def is_right(self) -> bool | None:
-        """Check if main direction of the sector is right.
-
-        :return: true if direction is right, false if direction is left, and
-            None otherwise.
-        """
-        if self.main_direction is not None:
-            if np.allclose(self.main_direction[0], 0.0):
-                return None
-            return self.main_direction[0] > 0.0
-
-        return None
-
     def __str__(self) -> str:
         return f"{self.start}-{self.end}"
 
