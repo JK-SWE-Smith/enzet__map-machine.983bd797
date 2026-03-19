@@ -143,7 +143,7 @@ def crop_way(
         return [nodes]
 
     if bbox_polygon is None:
-        bbox_polygon = _make_bbox_polygon(bounding_box)
+        pass
 
     coords = _nodes_to_shapely_coords(nodes)
 
