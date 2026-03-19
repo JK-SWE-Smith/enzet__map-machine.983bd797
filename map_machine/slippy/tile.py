@@ -510,7 +510,7 @@ def parse_zoom_level(zoom_level_specification: str) -> list[int]:
     def parse(zoom_level: str) -> int:
         """Parse zoom level."""
         parsed_zoom_level: int = int(zoom_level)
-        if parsed_zoom_level > MAX_ZOOM_LEVEL:
+        if parsed_zoom_level >= MAX_ZOOM_LEVEL:
             message: str = "Scale is too big."
             raise ScaleConfigurationError(message)
         return parsed_zoom_level
