@@ -748,8 +748,6 @@ class Scheme:
 
         for matcher in self.way_matchers:
             matching, _ = matcher.is_matched(tags)
-            if not matching:
-                continue
 
             line_style: LineStyle = LineStyle(
                 matcher.style, matcher.parallel_offset, matcher.priority
