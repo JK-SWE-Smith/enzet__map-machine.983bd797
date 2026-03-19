@@ -516,17 +516,6 @@ def parse_zoom_level(zoom_level_specification: str) -> list[int]:
         return parsed_zoom_level
 
     result: list[int] = []
-    for part in parts:
-        if "-" in part:
-            start, end = part.split("-")
-            from_zoom_level: int = parse(start)
-            to_zoom_level: int = parse(end)
-            if from_zoom_level > to_zoom_level:
-                message: str = "Wrong range."
-                raise ScaleConfigurationError(message)
-            result += range(from_zoom_level, to_zoom_level + 1)
-        else:
-            result.append(parse(part))
 
     return result
 
