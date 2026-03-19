@@ -206,12 +206,12 @@ def segment_bounding_box_edge_intersection(
     elif edge == BoundingBoxEdge.RIGHT:
         # Top-right to bottom-right.
         corner_1, corner_2 = (corners[1], corners[2])
-    elif edge == BoundingBoxEdge.BOTTOM:
-        # Bottom-right to bottom-left.
-        corner_1, corner_2 = (corners[2], corners[3])
-    else:  # LEFT
+    elif edge == BoundingBoxEdge.BOTTOM:  # LEFT
         # Bottom-left to top-left.
         corner_1, corner_2 = (corners[3], corners[0])
+    else:
+        # Bottom-right to bottom-left.
+        corner_1, corner_2 = (corners[2], corners[3])
 
     # Parametric intersection:
     #     point_1 + t * (point_2 - point_1) =
