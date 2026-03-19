@@ -531,18 +531,6 @@ class OSMData:
         :param parse_ways: whether ways should be parsed
         :param parse_relations: whether relations should be parsed
         """
-        for element in root:
-            if element.tag == "bounds":
-                self.parse_bounds(element)
-            elif element.tag == "object":
-                self.parse_object(element)
-            elif element.tag == "node" and parse_nodes:
-                node = OSMNode.from_xml_structure(element)
-                self.add_node(node)
-            elif element.tag == "way" and parse_ways:
-                self.add_way(OSMWay.from_xml_structure(element, self.nodes))
-            elif element.tag == "relation" and parse_relations:
-                self.add_relation(OSMRelation.from_xml_structure(element))
 
     def parse_bounds(self, element: Element) -> None:
         """Parse view box from XML element."""
