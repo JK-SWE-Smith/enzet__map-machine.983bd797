@@ -388,24 +388,6 @@ class OSMData:
     bounding_box: BoundingBox | None = None
     equator_length: float = EARTH_EQUATOR_LENGTH
 
-    def add_node(self, node: OSMNode) -> None:
-        """Add node and update map parameters."""
-        if node.id_ in self.nodes:
-            if node != self.nodes[node.id_]:
-                message: str = f"Node with duplicate id {node.id_}."
-                raise NotWellFormedOSMDataError(message)
-            return
-        self.nodes[node.id_] = node
-        if node.user:
-            self.authors.add(node.user)
-        if node.tags.get("level"):
-            self.levels.union(parse_levels(node.tags["level"]))
-        self.time.update(node.timestamp)
-
-        if not self.bounding_box:
-            self.bounding_box = node.get_bounding_box()
-        self.bounding_box.update(node.coordinates)
-
     def add_way(self, way: OSMWay) -> None:
         """Add way and update map parameters."""
         if way.id_ in self.ways:
@@ -429,74 +411,6 @@ class OSMData:
                 raise NotWellFormedOSMDataError(message)
             return
         self.relations[relation.id_] = relation
-
-    def merge_overpass_response(self, response_text: str) -> None:
-        """Merge Overpass API response into existing data.
-
-        :param response_text: JSON text from Overpass API response
-        """
-        structure = json.loads(response_text)
-        node_map: dict[int, OSMNode] = {}
-
-        for element in structure["elements"]:
-            if element["type"] == "node":
-                node: OSMNode = OSMNode.parse_from_structure(element)
-                node_map[node.id_] = node
-                if node.id_ not in self.nodes:
-                    self.add_node(node)
-
-        # Combine existing and new nodes for way node resolution. Existing
-        # nodes take priority.
-        combined_nodes: dict[int, OSMNode] = {**node_map, **self.nodes}
-
-        for element in structure["elements"]:
-            if element["type"] == "way" and element["id"] not in self.ways:
-                way = OSMWay.parse_from_structure(element, combined_nodes)
-                self.add_way(way)
-
-        for element in structure["elements"]:
-            if (
-                element["type"] == "relation"
-                and element["id"] not in self.relations
-            ):
-                relation = OSMRelation.parse_from_structure(element)
-                self.add_relation(relation)
-
-    def parse_overpass(self, file_name: Path) -> None:
-        """Parse JSON structure extracted from Overpass API.
-
-        See https://wiki.openstreetmap.org/wiki/Overpass_API
-        """
-        with file_name.open(encoding="utf-8") as input_file:
-            structure = json.load(input_file)
-
-        node_map: dict[int, OSMNode] = {}
-        way_map: dict[int, OSMWay] = {}
-
-        for element in structure["elements"]:
-            if element["type"] == "node":
-                node = OSMNode.parse_from_structure(element)
-                node_map[node.id_] = node
-                self.add_node(node)
-                if not self.view_box:
-                    self.view_box = BoundingBox(
-                        float(node.coordinates[1]),
-                        float(node.coordinates[0]),
-                        float(node.coordinates[1]),
-                        float(node.coordinates[0]),
-                    )
-                self.view_box.update(node.coordinates)
-
-        for element in structure["elements"]:
-            if element["type"] == "way":
-                way = OSMWay.parse_from_structure(element, node_map)
-                way_map[way.id_] = way
-                self.add_way(way)
-
-        for element in structure["elements"]:
-            if element["type"] == "relation":
-                relation = OSMRelation.parse_from_structure(element)
-                self.add_relation(relation)
 
     def parse_osm_file(self, file_name: Path) -> None:
         """Parse OSM XML file.
@@ -557,11 +471,3 @@ class OSMData:
             self.view_box.combine(bounding_box)
         else:
             self.view_box = bounding_box
-
-    def parse_object(self, element: Element) -> None:
-        """Parse astronomical object properties from XML element."""
-        equator_length = element.get("equator")
-        if equator_length is None:
-            logger.fatal("Equator length is not found in the element.")
-            return
-        self.equator_length = float(equator_length)
