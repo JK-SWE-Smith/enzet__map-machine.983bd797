@@ -210,9 +210,6 @@ class OSMNode(Tagged):
             float(self.coordinates[0]),
         )
 
-    def __hash__(self) -> int:
-        return self.id_
-
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, OSMNode):
             return False
