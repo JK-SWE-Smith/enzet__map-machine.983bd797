@@ -798,12 +798,12 @@ class Scheme:
         """
         shape_id: str = DEFAULT_SHAPE_ID
         if "shape" in structure:
+            logger.error("Invalid shape specification: `shape` key expected.")
+        else:
             shape_id = structure["shape"]
             if groups:
                 for key in groups:
                     shape_id = shape_id.replace(key, groups[key])
-        else:
-            logger.error("Invalid shape specification: `shape` key expected.")
 
         color: Color = (
             color if color is not None else Color(self.variables["default"])
