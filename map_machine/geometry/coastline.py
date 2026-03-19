@@ -756,17 +756,6 @@ class WaterRelationProcessor:
             tuple[BoundingBoxIntersection, BoundingBoxIntersection]
         ] = []
         index = 0
-        while index < len(intersections):
-            if intersections[index].type_ == IntersectionType.ENTRY:
-                for j in range(index + 1, len(intersections)):
-                    if intersections[j].type_ == IntersectionType.EXIT:
-                        pairs.append((intersections[index], intersections[j]))
-                        index = j + 1
-                        break
-                else:
-                    index += 1
-            else:
-                index += 1
 
         if not pairs:
             return []
