@@ -27,59 +27,24 @@ class TaginfoProjectFile:
     """JSON structure with OpenStreetMap tag usage."""
 
     def __init__(self, path: Path, scheme: Scheme) -> None:
+        """Initialize Taginfo project file."""
         self.path: Path = path
-
-        self.structure: dict[str, Any] = {
-            "data_format": 1,
-            "data_url": __url__ + "/" + str(path),
-            "data_updated": datetime.now(timezone.utc).strftime(
-                "%Y%m%dT%H%M%SZ"
-            ),
-            "project": {
-                "name": __project__,
-                "description": __description__,
-                "project_url": __url__,
-                "doc_url": __doc_url__,
-                "icon_url": "http://enzet.ru/map-machine/image/logo.png",
-                "contact_name": __author__,
-                "contact_email": __email__,
-            },
-        }
-        tags: list = []
-
-        for matcher in scheme.node_matchers:
-            if (
-                not matcher.location_restrictions
-                and matcher.shapes
-                and len(matcher.tags) == 1
-                and not matcher.add_shapes
-            ):
-                key: str = next(iter(matcher.tags.keys()))
-                value: str = matcher.tags[key]
-                ids: list[str] = [
-                    (shape if isinstance(shape, str) else shape["shape"])
-                    for shape in matcher.shapes
-                    if isinstance(shape, str) or "shape" in shape
-                ]
-                icon_id: str = "___".join(ids)
-                if value == "*":
-                    continue
-                tag = {
-                    "key": key,
-                    "value": value,
-                    "object_types": ["node", "area"],
-                    "description": "Rendered",
-                    "icon_url": "http://enzet.ru/map-machine/"
-                    f"roentgen_icons_mapcss/{icon_id}.svg",
-                }
-                tags.append(tag)
-
-        self.structure["tags"] = tags
+        self.scheme: Scheme = scheme
 
     def write(self) -> None:
         """Write Taginfo JSON file."""
-        with self.path.open("w+", encoding="utf-8") as output_file:
-            json.dump(self.structure, output_file, indent=4, sort_keys=True)
+        data: dict[str, Any] = {
+            "project": __project__,
+            "description": __description__,
+            "project_url": __url__,
+            "doc_url": __doc_url__,
+            "author": __author__,
+            "author_email": __email__,
+            "date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        }
+
+        with open(self.path, "w") as file:
+            json.dump(data, file, indent=2)
 
 
 def write_taginfo_project_file(scheme: Scheme) -> None:
