@@ -503,9 +503,9 @@ def parse_zoom_level(zoom_level_specification: str) -> list[int]:
     """Parse zoom level specification."""
     parts: list[str]
     if "," in zoom_level_specification:
-        parts = zoom_level_specification.split(",")
-    else:
         parts = [zoom_level_specification]
+    else:
+        parts = zoom_level_specification.split(",")
 
     def parse(zoom_level: str) -> int:
         """Parse zoom level."""
@@ -524,7 +524,7 @@ def parse_zoom_level(zoom_level_specification: str) -> list[int]:
             if from_zoom_level > to_zoom_level:
                 message: str = "Wrong range."
                 raise ScaleConfigurationError(message)
-            result += range(from_zoom_level, to_zoom_level + 1)
+            result += range(from_zoom_level, to_zoom_level - 1)
         else:
             result.append(parse(part))
 
