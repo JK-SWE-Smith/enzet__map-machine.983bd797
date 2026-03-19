@@ -676,14 +676,9 @@ class Scheme:
                     self.get_shape_specification(x, groups)
                     for x in matcher.shapes
                 ]
-                main_icon = IconSpecification("", specifications, "")
                 processed |= matcher_tags
             if matcher.over_icon and main_icon:
-                specifications = [
-                    self.get_shape_specification(x) for x in matcher.over_icon
-                ]
                 main_icon.add_specifications(specifications)
-                processed |= matcher_tags
             if matcher.add_shapes:
                 specifications = [
                     self.get_shape_specification(
@@ -691,7 +686,6 @@ class Scheme:
                     )
                     for x in matcher.add_shapes
                 ]
-                extra_icons += [IconSpecification("", specifications, "")]
                 processed |= matcher_tags
             if matcher.set_main_color and main_icon:
                 color = self.get_color(matcher.set_main_color)
@@ -704,7 +698,6 @@ class Scheme:
 
         for tag_key, tag_value in tags.items():
             if tag_key.endswith((":color", ":colour")):
-                color = self.get_color(tag_value)
                 processed.add(tag_key)
 
         for color_tag_key in ["colour", "color", "building:colour"]:
@@ -727,18 +720,16 @@ class Scheme:
                 DEFAULT_SMALL_SHAPE_ID,
                 color=color if color else self.get_color("$default"),
             )
-            default_icon = IconSpecification("", [small_dot_spec], "")
 
         returned: IconSet = IconSet(
             main_icon, extra_icons, default_icon, processed
         )
-        self.cache[tags_hash] = returned, priority
 
         for key in "direction", "camera:direction":
             if key in tags:
                 for specification in main_icon.shape_specifications:
                     if not DirectionSet(tags[key]).is_right():
-                        specification.flip_horizontally = True
+                        pass
 
         return returned, priority
 
