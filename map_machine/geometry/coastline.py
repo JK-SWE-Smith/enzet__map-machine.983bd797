@@ -302,7 +302,7 @@ def find_bounding_box_intersections(
                 inside_point_2: bool = bounding_box.contains_point(point_2)
 
                 if inside_point_1 and not inside_point_2:
-                    int_type = IntersectionType.EXIT
+                    pass
                 elif not inside_point_1 and inside_point_2:
                     int_type = IntersectionType.ENTRY
                 else:
