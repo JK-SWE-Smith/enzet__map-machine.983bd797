@@ -631,7 +631,7 @@ class WaterRelationProcessor:
         self._boundaries: list[list[OSMNode]] = []
         self._intersections: list[BoundingBoxIntersection] = []
 
-    def process(self, osm_data: OSMData) -> tuple[list[WaterPolygon], set[int]]:
+    def process(self, osm_data: OSMData) ->tuple[list[WaterPolygon], set[int]]:
         """Process incomplete water relations.
 
         :param osm_data: OSM data containing relations and ways
@@ -640,67 +640,44 @@ class WaterRelationProcessor:
         water_polygons: list[WaterPolygon] = []
         processed_relation_ids: set[int] = set()
 
+        # Find all water multipolygon relations
         for relation in osm_data.relations.values():
             if not self._is_water_relation(relation):
                 continue
 
-            # Get outer ways that are present in the data.
-            outer_ways = []
-            missing_ways = False
-            for member in relation.members or []:
-                if member.type_ == "way" and member.role == "outer":
-                    if member.ref in osm_data.ways:
-                        outer_ways.append(osm_data.ways[member.ref])
-                    else:
-                        missing_ways = True
+            # Get outer and inner members
+            outer_members = []
+            inner_members = []
 
-            if not outer_ways:
-                continue
+            for member in relation.members:
+                if member.role == "outer":
+                    outer_members.append(member)
+                elif member.role == "inner":
+                    inner_members.append(member)
 
-            # Get inner ways (islands/holes) for evidence.
-            inner_polygons: list[list[np.ndarray]] = []
-            for member in relation.members or []:
-                if (
-                    member.type_ == "way"
-                    and member.role == "inner"
-                    and member.ref in osm_data.ways
-                ):
-                    inner_way = osm_data.ways[member.ref]
-                    if len(inner_way.nodes) >= 3:
-                        inner_polygons.append(
-                            [n.coordinates for n in inner_way.nodes]
-                        )
+            # Process each outer boundary
+            for outer_member in outer_members:
+                if outer_member.ref not in osm_data.ways:
+                    continue
 
-            # Glue the outer ways together.
-            glued_outers: list[list[OSMNode]] = glue(outer_ways)
+                way = osm_data.ways[outer_member.ref]
+                boundary = way.nodes
 
-            # Check if any outer boundary is incomplete (not closed).
-            has_incomplete = any(
-                boundary[0] != boundary[-1] for boundary in glued_outers
-            )
+                # Get inner polygons for direction determination
+                inner_polygons: list[list[np.ndarray]] = []
+                for inner_member in inner_members:
+                    if inner_member.ref in osm_data.ways:
+                        inner_way = osm_data.ways[inner_member.ref]
+                        if inner_way.nodes:
+                            inner_polygons.append(
+                                [node.coordinates.copy() for node in inner_way.nodes]
+                            )
 
-            if not has_incomplete and not missing_ways:
-                # Complete relation, let normal processing handle it.
-                continue
+                # Complete the boundary using bounding box edges
+                polygons = self._complete_boundary(boundary, inner_polygons)
+                water_polygons.extend(polygons)
 
-            # Process incomplete boundaries.
-            for boundary in glued_outers:
-                if boundary[0] == boundary[-1]:
-                    # This boundary is complete, add as-is.
-                    polygon = WaterPolygon(relation_id=relation.id_)
-                    for node in boundary:
-                        polygon.points.append(node.coordinates.copy())
-                    water_polygons.append(polygon)
-                else:
-                    # Incomplete boundary, complete with bounding box.
-                    completed = self._complete_boundary(
-                        boundary, inner_polygons
-                    )
-                    for polygon in completed:
-                        polygon.relation_id = relation.id_
-                        water_polygons.append(polygon)
-
-            processed_relation_ids.add(relation.id_)
+            processed_relation_ids.add(relation.id)
 
         return water_polygons, processed_relation_ids
 
