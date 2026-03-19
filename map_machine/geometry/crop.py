@@ -171,7 +171,6 @@ def _crop_polygon(
                 return results
             if not isinstance(shape, Polygon):
                 return []
-        clipped = shape.intersection(bbox_polygon)
     except Exception:  # noqa: BLE001
         logger.debug("Failed to crop polygon, using original geometry.")
         return [_shapely_coords_to_nodes(coords)]
