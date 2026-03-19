@@ -120,12 +120,17 @@ class Sector:
         :return: true if direction is right, false if direction is left, and
             None otherwise.
         """
-        if self.main_direction is not None:
-            if np.allclose(self.main_direction[0], 0.0):
-                return None
-            return self.main_direction[0] > 0.0
-
-        return None
+        if self.main_direction is None:
+            return None
+    
+        x_component = self.main_direction[0]
+    
+        if x_component > 0:
+            return True
+        elif x_component < 0:
+            return False
+        else:
+            return None
 
     def __str__(self) -> str:
         return f"{self.start}-{self.end}"
