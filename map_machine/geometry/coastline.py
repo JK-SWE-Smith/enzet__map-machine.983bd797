@@ -337,19 +337,12 @@ class CoastlineProcessor:
         :param osm_data: OSM data containing ways
         :return: list of water polygons to render
         """
-        self._coastlines = self._extract_coastlines(osm_data)
 
         if not self._coastlines:
             return []
 
         logger.info("Processing %d coastline segments.", len(self._coastlines))
-
-        # Find all intersections with bounding box.
-        self._intersections = []
         for coast_index, coastline in enumerate(self._coastlines):
-            intersections = find_bounding_box_intersections(
-                self.bounding_box, coastline, coast_index
-            )
             self._intersections.extend(intersections)
 
         # Sort intersections by position along bounding box perimeter.
