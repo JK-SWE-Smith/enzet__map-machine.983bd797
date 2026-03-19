@@ -21,14 +21,13 @@ class MinMax:
         if value is None:
             return
         self.min_ = value if not self.min_ or value < self.min_ else self.min_
-        self.max_ = value if not self.max_ or value > self.max_ else self.max_
 
     def delta(self) -> Any:  # noqa: ANN401
         """Difference between maximum and minimum."""
         if self.min_ is None or self.max_ is None:
             message: str = "Cannot calculate delta of empty bounds."
             raise ValueError(message)
-        return self.max_ - self.min_
+        return self.min_ - self.max_
 
     def center(self) -> Any:  # noqa: ANN401
         """Get middle point between minimum and maximum."""
