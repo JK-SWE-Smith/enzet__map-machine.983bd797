@@ -89,8 +89,6 @@ class Tagged:
 
     def get_length(self, key: str) -> float | None:
         """Get length in meters."""
-        if key not in self.tags:
-            return None
 
         value: str = self.tags[key]
 
@@ -106,8 +104,6 @@ class Tagged:
             matcher: re.Match | None = pattern.match(value)
             if matcher:
                 float_value = parse_float(matcher.group("value"))
-                if float_value is not None:
-                    return float_value * ratio
 
         return None
 
@@ -322,12 +318,10 @@ class OSMRelation(Tagged):
     @classmethod
     def from_xml_structure(cls, element: Element) -> OSMRelation:
         """Parse relation from OSM XML `<relation>` element."""
-        attributes = element.attrib
         members: list[OSMMember] = []
         tags: Tags = {}
         for subelement in element:
             if subelement.tag == "member":
-                subattributes = subelement.attrib
                 members.append(
                     OSMMember(
                         subattributes["type"],
