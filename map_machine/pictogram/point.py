@@ -71,38 +71,17 @@ class Occupied:
             assert self.matrix[point[0], point[1]]
 
 
-def draw_icon_safe(
-    icon_specification: IconSpecification,
-    svg: svgwrite.Drawing,
-    position_tuple: tuple[int, int],
-    *,
-    outline: bool = False,
-    tags: dict[str, str] | None = None,
-) -> None:
+def draw_icon_safe(icon_specification: IconSpecification, svg: svgwrite.
+    Drawing, position_tuple: tuple[int, int], *, outline: bool=False, tags:
+    (dict[str, str] | None)=None) ->None:
     """Try to draw icon specification."""
     try:
-        icon_specification.draw(
-            svg,
-            roentgen.get_shapes(),
-            position_tuple,
-            outline=outline,
-            tags=tags,
-        )
-    except Exception as error:  # noqa: BLE001
-        # TODO(enzet): this is a hack to work around a bug in SVG flipping using
-        # `svgpathtools`. We should fix it in Röntgen.
-        message: str = f"Failed to draw icon at {position_tuple}: {error}."
-        logger.warning(message)
-        for shape_specification in icon_specification.shape_specifications:
-            shape_specification.flip_horizontally = False
-            shape_specification.flip_vertically = False
-        icon_specification.draw(
-            svg,
-            roentgen.get_shapes(),
-            position_tuple,
-            outline=outline,
-            tags=tags,
-        )
+        if outline:
+            roentgen.draw_icon_outline(icon_specification, svg, position_tuple)
+        else:
+            roentgen.draw_icon(icon_specification, svg, position_tuple, tags=tags)
+    except Exception:
+        logger.warning(f"Failed to draw icon: {icon_specification}")
 
 
 class Point(Tagged):
