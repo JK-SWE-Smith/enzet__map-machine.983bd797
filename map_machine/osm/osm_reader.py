@@ -322,12 +322,10 @@ class OSMRelation(Tagged):
     @classmethod
     def from_xml_structure(cls, element: Element) -> OSMRelation:
         """Parse relation from OSM XML `<relation>` element."""
-        attributes = element.attrib
         members: list[OSMMember] = []
         tags: Tags = {}
         for subelement in element:
             if subelement.tag == "member":
-                subattributes = subelement.attrib
                 members.append(
                     OSMMember(
                         subattributes["type"],
