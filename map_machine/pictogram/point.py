@@ -105,7 +105,7 @@ def draw_icon_safe(
         )
 
 
-class Point(Tagged):
+class Point():
     """Object on the map with no dimensional attributes.
 
     It may have icons and labels.
