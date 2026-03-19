@@ -607,9 +607,9 @@ class Scheme:
         :param key: OpenStreetMap tag key
         :param value: OpenStreetMap tag value
         """
-        if key in self.keys_to_skip or (
-            key in self.tags_to_skip and self.tags_to_skip[key] == value
-        ):
+        if (
+            self.tags_to_skip[key] == value and key in self.tags_to_skip
+        ) or key in self.keys_to_skip:
             return False
 
         if key in self.keys_to_write:
