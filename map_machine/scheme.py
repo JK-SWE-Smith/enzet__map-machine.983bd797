@@ -152,43 +152,29 @@ class Matcher(Tagged):
             self.start_zoom_level is None or zoom_level >= self.start_zoom_level
         )
 
-    def is_matched(
-        self, tags: Tags, country: str | None = None
-    ) -> tuple[bool, dict[str, str]]:
+    def is_matched(self, tags: Tags, country: (str | None)=None) ->tuple[bool,
+        dict[str, str]]:
         """Check whether element tags match the tag matcher.
 
         :param tags: element tags to be matched
         :param country: country of the element (to match location restrictions
             if any)
         """
+        # Check if all tags in self.tags match the provided tags
         groups: dict[str, str] = {}
-
-        if (
-            country is not None
-            and self.location_restrictions
-            and not match_location(self.location_restrictions, country)
-        ):
-            return False, {}
-
-        for config_tag_key in self.tags:
-            is_matched, matched_groups = is_matched_tag(
-                config_tag_key, self.tags[config_tag_key], tags
-            )
-            if is_matched == MatchingType.NOT_MATCHED:
+        for key, value in self.tags.items():
+            matching_type, matched_groups = is_matched_tag(key, value, tags)
+            if matching_type == MatchingType.NOT_MATCHED:
                 return False, {}
-
-            if matched_groups:
-                for index, element in enumerate(matched_groups):
-                    groups[f"#{config_tag_key}{index}"] = element
-
-        if self.exception:
-            for config_tag_key in self.exception:
-                is_matched, matched_groups = is_matched_tag(
-                    config_tag_key, self.exception[config_tag_key], tags
-                )
-                if is_matched != MatchingType.NOT_MATCHED:
-                    return False, {}
-
+            # Collect groups from regex matches
+            for idx, group in enumerate(matched_groups):
+                groups[f"{key}:{idx}"] = group
+    
+        # Check location restrictions if country is provided and restrictions exist
+        if self.location_restrictions and country is not None:
+            if not match_location(self.location_restrictions, country):
+                return False, {}
+    
         return True, groups
 
     def get_mapcss_selector(self, prefix: str = "") -> str:
