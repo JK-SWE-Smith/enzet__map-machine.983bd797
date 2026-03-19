@@ -142,13 +142,7 @@ def crop_way(
     if _all_inside(nodes, bounding_box):
         return [nodes]
 
-    if bbox_polygon is None:
-        bbox_polygon = _make_bbox_polygon(bounding_box)
-
     coords = _nodes_to_shapely_coords(nodes)
-
-    if is_area and len(coords) >= 4:
-        return _crop_polygon(coords, bbox_polygon)
     return _crop_linestring(coords, bbox_polygon)
 
 
