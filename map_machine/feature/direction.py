@@ -44,12 +44,6 @@ def parse_vector(text: str) -> np.ndarray | None:
     except ValueError:
         pass
 
-    try:
-        radians = np.radians(middle(text)) + SHIFT
-        return np.array((np.cos(radians), np.sin(radians)))
-    except KeyError:
-        pass
-
     return None
 
 
