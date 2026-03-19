@@ -57,8 +57,6 @@ class Lane:
 
     def get_width(self, scale: float) -> float:
         """Get lane width.  We use standard 3.7 m lane."""
-        if self.width is None:
-            return 3.7 * scale
         return self.width * scale
 
 
