@@ -86,7 +86,7 @@ def is_matched_tag(
         return MatchingType.MATCHED, []
     if isinstance(matcher_tag_value, str) and matcher_tag_value.startswith("^"):
         matcher: re.Match | None = re.match(
-            matcher_tag_value, tags[matcher_tag_key]
+            tags[matcher_tag_key], matcher_tag_value
         )
         if matcher:
             return MatchingType.MATCHED_BY_REGEX, list(matcher.groups())
